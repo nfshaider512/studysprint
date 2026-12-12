@@ -48,3 +48,5 @@ Only skills that have actually been run are listed here.
 | 2026-12-12 | `tdd` | Test-first deck name validation and the deck service (ticket 01) |
 | 2026-12-12 | `code-review` | Standards and spec review of ticket 01. Fixes applied: sort decks in the database query, remove the scaffold's dark mode and pure-white background, share the deck column list, use the `@/` import alias |
 | 2026-12-12 | `code-review` | Standards and spec review of ticket 02 (add and view cards) |
+| 2026-12-12 | `tdd` | Ticket 03: ten red-then-green cycles for the Leitner rule (T1–T3), the study-session state, and `startSession`/`recordAnswer` |
+| 2026-12-12 | `code-review` | Standards and spec review of ticket 03 (study sessions) |
