@@ -16,7 +16,7 @@ Work test-first through the approved seams: the pure `nextBox` function, and the
 
 **Blocked by:** 02 (Add cards to a deck and view them).
 
-**Status:** done, except one case of the failed-save check (see Comments)
+**Status:** done
 
 - [x] Mandatory scenarios, written before the implementation, and passing:
   - [x] **T1:** a Box 2 Card answered correct moves to Box 3.
@@ -38,7 +38,7 @@ Work test-first through the approved seams: the pure `nextBox` function, and the
 - [x] AC20: studying an empty Deck shows "No cards yet".
 - [x] AC21: an unknown Card id or an invalid result is rejected by the server, and nothing changes.
 - [x] The front is shown first, Show answer reveals the back, and only then are Got it and Missed it available. "n of total" is shown.
-- [ ] A failed save shows an error and keeps the same Card on screen for a retry.
+- [x] A failed save shows an error and keeps the same Card on screen for a retry.
 - [x] Checked by hand against the Supabase project: a full session updates `cards.box` as expected, and the Deck page shows the new Boxes afterwards.
 - [x] Any Claude Code skill actually run for this ticket is added to the README's "Claude Code skills used" section.
 
@@ -60,3 +60,17 @@ The boxes were ticked after the fact. The work was done on 2026-12-12; the evide
 - **Database fails** (server restarted with an unreachable database address): **pass.** "Could not save your answer. Please try again." appeared, and the same card stayed with Got it and Missed it ready.
 - **Connection fails** (server stopped while the study page was open): **fail.** The call threw in the browser, and Next.js replaced the page with its generic "This page couldn't load" screen. The student loses the session screen instead of seeing the error and retrying. Answers already saved are unaffected.
 - **Proposed fix (not yet made):** in `study-session.tsx`, catch a thrown `recordAnswerAction` call and show the same "Could not save your answer. Please try again." message.
+
+### 2026-12-13: failed save on a dropped connection fixed (branch `fix-3-failed-save`)
+
+- **Tests first:** two red-then-green pairs. `179b32b` was red and `5025a17` made it pass (the helper passes the server's result through). `59a40cf` was red, failing on purpose when a "Failed to fetch" error escaped, and `bde0a39` made it pass. Now 74 tests.
+- **The fix:**
+  - `saveAnswer` in `save-answer.ts` wraps the answer call. A call that throws becomes "Could not save your answer. Please try again.", and the error is logged to the browser console.
+  - `SAVE_FAILED_MESSAGE` is one constant shared with the server action, so the database-failure and connection-failure cases show the same text.
+  - The study session uses the helper.
+- **Checked in Chrome** (local production build, Physics card):
+  - With the server stopped, Got it kept the study page and showed the message, with the same card and Got it / Missed it ready.
+  - After restarting the server, a retry (Missed it) saved and reached "Session complete".
+  - The card stayed in Box 1, because Missed it on a Box 1 card saves Box 1 again.
+- **Code review:** no blockers. Applied: the error is now logged, and the constant was renamed to `SAVE_FAILED_MESSAGE`.
+- **Known edge case, not changed:** if a save reaches the server but its response is lost, the student sees the error and may retry. Because the server applies the Leitner rule to the stored Box (S9), a retried Got it would move the card up one more Box. The spec doesn't cover this, and it needs a connection to drop at that exact moment.
