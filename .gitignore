@@ -35,3 +35,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Next.js regenerates this on `next dev`; this repo uses CLAUDE.md instead
+/AGENTS.md
