@@ -8,9 +8,13 @@ export type CardValidation =
 export function validateCard(input: CardInput): CardValidation {
   const front = input.front.trim();
   const back = input.back.trim();
+  const errors: CardFieldErrors = {};
 
-  if (front === "") {
-    return { ok: false, errors: { front: "Front is required" } };
+  if (front === "") errors.front = "Front is required";
+  if (back === "") errors.back = "Back is required";
+
+  if (errors.front || errors.back) {
+    return { ok: false, errors };
   }
   return { ok: true, value: { front, back } };
 }
