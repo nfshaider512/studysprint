@@ -168,4 +168,4 @@ Test data added and kept, because the app can't delete: the "Regression check" d
   - `cards` insert: HTTP 401, `42501` permission denied.
 - **Nothing was written:** row counts were the same before and after (7 decks, 6 cards), and no `AC23` row exists.
 - **Why it is refused:** the `anon` role has no table privileges (the migrations revoke them), and Row Level Security is on with no policies. The request is refused before Row Level Security is even reached, which is stricter than "returns no rows".
-- **Test data:** "anon test" and the earlier test decks were deleted by you. That leaves only the deck counts above.
+- **Test data (read-only check, 2026-12-13):** "anon test", "Regression check" and "Mobile check" are gone. The only test deck left is "Final check" (1 card, from ticket 05 Stage 4), for you to delete.
