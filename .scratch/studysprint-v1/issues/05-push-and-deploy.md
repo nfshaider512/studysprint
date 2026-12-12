@@ -30,8 +30,8 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 
 ### Stage 2: After 02 is merged
 
-- [ ] The `cards` migration is confirmed applied to the Supabase project (Row Level Security enabled, no policies), and `main` and the ticket 02 branch are pushed.
-- [ ] The Vercel deployment from the new `main` succeeds. On the live URL, adding a Card to a Deck works, it shows in Box 1, and an unknown Deck shows not-found.
+- [x] The `cards` migration is confirmed applied to the Supabase project (Row Level Security enabled, no policies), and `main` and the ticket 02 branch are pushed.
+- [x] The Vercel deployment from the new `main` succeeds. On the live URL, adding a Card to a Deck works, it shows in Box 1, and an unknown Deck shows not-found.
 
 ### Stage 3: After 03 is merged
 
@@ -66,3 +66,19 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
   - Creating a deck on the live URL worked (checked by the user).
   - The page HTML doesn't contain the secret key value.
   - `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel without a `NEXT_PUBLIC_` prefix. The app reads only those names, and the live site reads the database.
+
+### 2026-12-12: Stage 2 (after ticket 02 was merged): pass
+
+- **Pushed:** `main` at `627081d` (merge of `ticket-2`) and the `ticket-2` branch at `6929467`. The only env file in the tree is `.env.example`.
+- **Supabase `cards`:**
+  - Your verification queries showed the table matches `0002_create_cards.sql`, RLS is enabled, there are no policies, and `service_role` has only `SELECT` and `INSERT`. `anon` and `authenticated` have no access.
+  - The secret key can read the table.
+- **Checked by you on https://studysprint-bice.vercel.app/:**
+  - Adding a card puts it in Box 1.
+  - The card list and its order are correct.
+  - The not-found route works.
+- **Checked independently (read-only, at the time of recording):**
+  - The live home page returns HTTP 200.
+  - `/decks/not-a-uuid` serves the not-found boundary (HTTP 200 with `NEXT_HTTP_ERROR_FALLBACK;404`, the known AC6 status-code deviation in the spec).
+  - The Physics deck page shows "What is ATP?" in Box 1.
+  - `cards` holds 1 row, in Box 1.
