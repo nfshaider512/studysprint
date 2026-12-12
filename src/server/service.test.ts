@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInMemoryRepository } from "./in-memory-repository";
-import { createDeck, listDecks } from "./service";
+import { createDeck, getDeckWithCards, listDecks } from "./service";
 
 describe("createDeck", () => {
   it("stores a valid deck with its trimmed name", async () => {
@@ -38,5 +38,19 @@ describe("listDecks", () => {
 
   it("returns an empty list when there are no decks", async () => {
     expect(await listDecks(createInMemoryRepository())).toEqual([]);
+  });
+});
+
+describe("getDeckWithCards", () => {
+  it("returns a new deck with no cards", async () => {
+    const repo = createInMemoryRepository();
+    const created = await createDeck(repo, "Biology");
+    if (!created.ok) throw new Error("setup failed");
+
+    expect(await getDeckWithCards(repo, created.deck.id)).toEqual({ deck: created.deck, cards: [] });
+  });
+
+  it("returns null for a deck id that doesn't exist", async () => {
+    expect(await getDeckWithCards(createInMemoryRepository(), "no-such-deck")).toBeNull();
   });
 });
