@@ -52,3 +52,20 @@ export async function addCard(
   const { front, back } = validation.value;
   return { ok: true, card: await repo.addCard(deckId, front, back) };
 }
+
+// What the browser gets for a Study Session: cards in study order, with no
+// Box numbers (the server works out Boxes itself when answers come back).
+export type StudyCard = { id: string; front: string; back: string };
+export type StudySessionData = { deck: { id: string; name: string }; cards: StudyCard[] };
+
+export async function startSession(
+  repo: DeckRepository,
+  deckId: string,
+): Promise<StudySessionData | null> {
+  const loaded = await getDeckWithCards(repo, deckId);
+  if (!loaded) return null;
+  return {
+    deck: { id: loaded.deck.id, name: loaded.deck.name },
+    cards: loaded.cards.map(({ id, front, back }) => ({ id, front, back })),
+  };
+}
