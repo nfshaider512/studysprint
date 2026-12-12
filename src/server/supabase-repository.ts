@@ -20,6 +20,10 @@ const CARD_COLUMNS = "id, deck_id, front, back, box, created_at";
 // passing it to Postgres would raise a type error instead of "not found".
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function isUuid(id: string): boolean {
+  return UUID_PATTERN.test(id);
+}
+
 function createServerClient(): SupabaseClient {
   const url = process.env.SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -69,7 +73,7 @@ export function createSupabaseRepository(): DeckRepository {
       return data.map(toDeck);
     },
     async getDeck(id) {
-      if (!UUID_PATTERN.test(id)) return null;
+      if (!isUuid(id)) return null;
       const { data, error } = await supabase
         .from("decks")
         .select(DECK_COLUMNS)
@@ -79,13 +83,11 @@ export function createSupabaseRepository(): DeckRepository {
       return data ? toDeck(data) : null;
     },
     async listCards(deckId) {
-      if (!UUID_PATTERN.test(deckId)) return [];
+      if (!isUuid(deckId)) return [];
       const { data, error } = await supabase
         .from("cards")
         .select(CARD_COLUMNS)
         .eq("deck_id", deckId)
-        .order("box", { ascending: true })
-        .order("created_at", { ascending: true })
         .returns<CardRow[]>();
       if (error) throw new Error(`Could not list cards: ${error.message}`);
       return data.map(toCard);
