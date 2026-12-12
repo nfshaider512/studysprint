@@ -28,7 +28,12 @@ async function StudyView({ deckId }: { deckId: string }) {
       </Link>
       <h1 className="text-3xl font-bold break-words">Study: {session.deck.name}</h1>
       {session.cards.length === 0 ? (
-        <p className="text-gray-600">No cards yet. Add some cards to this deck first.</p>
+        <div className="flex flex-col gap-2">
+          <p className="text-gray-600">No cards yet. Add some cards to this deck first.</p>
+          <Link href={`/decks/${deckId}`} className="self-start underline">
+            Back to the deck
+          </Link>
+        </div>
       ) : (
         <StudySession deckId={deckId} cards={session.cards} />
       )}
