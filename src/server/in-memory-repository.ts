@@ -1,24 +1,31 @@
-import type { Deck, DeckRepository } from "./repository";
+import type { Card, Deck, DeckRepository } from "./repository";
 
-// Test double for DeckRepository. Each new deck gets a creation time one
+// Test double for DeckRepository. Each new row gets a creation time one
 // second after the previous one, so ordering by createdAt is deterministic.
 export function createInMemoryRepository(): DeckRepository {
   const decks: Deck[] = [];
+  const cards: Card[] = [];
   let clock = Date.parse("2026-01-01T00:00:00Z");
+  const nextTimestamp = () => {
+    const timestamp = new Date(clock).toISOString();
+    clock += 1000;
+    return timestamp;
+  };
 
   return {
     async createDeck(name) {
-      const deck: Deck = {
-        id: `deck-${decks.length + 1}`,
-        name,
-        createdAt: new Date(clock).toISOString(),
-      };
-      clock += 1000;
+      const deck: Deck = { id: `deck-${decks.length + 1}`, name, createdAt: nextTimestamp() };
       decks.push(deck);
       return deck;
     },
     async listDecks() {
       return [...decks];
+    },
+    async getDeck(id) {
+      return decks.find((deck) => deck.id === id) ?? null;
+    },
+    async listCards(deckId) {
+      return cards.filter((card) => card.deckId === deckId);
     },
   };
 }
