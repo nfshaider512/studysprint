@@ -2,7 +2,7 @@
 // when the session starts and never changes during it.
 export type StudySession<C> = {
   readonly cards: readonly C[];
-  readonly index: number; // position of the current card
+  readonly index: number; // position of the current card; cards.length once complete
   readonly revealed: boolean; // whether the back is showing
 };
 
@@ -10,12 +10,20 @@ export function startStudySession<C>(cards: readonly C[]): StudySession<C> {
   return { cards: [...cards], index: 0, revealed: false };
 }
 
-export function currentCard<C>(session: StudySession<C>): C {
-  return session.cards[session.index];
+// True once every card has been answered.
+export function isComplete(session: StudySession<unknown>): boolean {
+  return session.index >= session.cards.length;
 }
 
+// The card on screen, or null once the session is complete.
+export function currentCard<C>(session: StudySession<C>): C | null {
+  return isComplete(session) ? null : session.cards[session.index];
+}
+
+// "n of total" for the card on screen (stays at total once complete).
 export function position(session: StudySession<unknown>): { current: number; total: number } {
-  return { current: session.index + 1, total: session.cards.length };
+  const total = session.cards.length;
+  return { current: Math.min(session.index + 1, total), total };
 }
 
 // Show answer: reveal the back of the current card.
@@ -26,6 +34,6 @@ export function reveal<C>(session: StudySession<C>): StudySession<C> {
 // Move on after the current card's answer has been saved. Only allowed once
 // the back is showing; each card is shown once, so there is no going back.
 export function advance<C>(session: StudySession<C>): StudySession<C> {
-  if (!session.revealed) return session;
+  if (!session.revealed || isComplete(session)) return session;
   return { ...session, index: session.index + 1, revealed: false };
 }
