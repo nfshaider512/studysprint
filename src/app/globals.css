@@ -10,12 +10,20 @@
   --color-muted: #5b574f; /* secondary text, 6.4:1 on paper */
   --color-line: #8a857a; /* input borders, 3.3:1 on paper */
   --color-accent: #2b44c7; /* the one accent: primary actions, focus, card rule; 7.6:1 with white */
-  --color-accent-tint: #dfe4f8; /* ruled lines on cards */
+  --color-accent-tint: #dfe4f8; /* ruled lines on the study card, progress track */
+  --color-sheet: #c9c3b5; /* edges of the sheets stacked behind a deck card */
+
+  /* A deck card with two sheets stacked behind it (card colour, then an edge
+     line). Shadows never widen the page. Raised only deepens the soft shadow. */
+  --shadow-deck: var(--deck-sheets), 0 8px 20px -14px #5b574f80;
+  --shadow-deck-raised: var(--deck-sheets), 0 14px 24px -14px #5b574f99;
   --color-error: #a12a1f; /* error text only, 6.5:1 on paper */
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
 
+  /* The card turn: the flip transition and the lift share this curve and 650ms. */
+  --ease-card: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* The card rises off the desk while it turns over, then settles. */
-  --animate-card-lift: card-lift 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-card-lift: card-lift 650ms var(--ease-card);
   /* The Session complete tick draws itself once. */
   --animate-draw: draw 450ms ease-out 150ms both;
 
@@ -25,10 +33,21 @@
     }
   }
   @keyframes draw {
+    /* Hidden at the start, so the round cap doesn't show as a dot during the delay. */
     from {
       stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    1% {
+      opacity: 1;
     }
   }
+}
+
+:root {
+  --deck-sheets:
+    4px 5px 0 -1px var(--color-card), 4px 5px 0 0 var(--color-sheet),
+    8px 10px 0 -1px var(--color-card), 8px 10px 0 0 var(--color-sheet);
 }
 
 html,

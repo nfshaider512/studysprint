@@ -1,7 +1,7 @@
 // Shared class lists so every page uses the same controls.
 const buttonShape =
   "inline-flex items-center justify-center gap-2 rounded-md px-5 py-2 font-bold transition-transform duration-100 " +
-  "active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none";
+  "active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100";
 const accentFill = "bg-accent text-white";
 const inkOutline = "border-2 border-ink bg-card text-ink";
 

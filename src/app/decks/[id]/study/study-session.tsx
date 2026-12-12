@@ -120,7 +120,7 @@ function FlashCard({ front, back, revealed }: { front: string; back: string; rev
   return (
     <div className={`perspective-distant ${revealed ? "animate-card-lift motion-reduce:animate-none" : ""}`}>
       <div
-        className={`grid grid-cols-[minmax(0,1fr)] transition-transform duration-[650ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] transform-3d motion-reduce:transition-none ${
+        className={`grid grid-cols-[minmax(0,1fr)] transition-transform duration-650 ease-card transform-3d motion-reduce:transition-none ${
           revealed ? "rotate-y-180" : ""
         }`}
       >
