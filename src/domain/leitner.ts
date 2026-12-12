@@ -1,5 +1,10 @@
 export type AnswerResult = "correct" | "incorrect";
 
+// Answers arrive from the browser, so check them before trusting them.
+export function isAnswerResult(value: unknown): value is AnswerResult {
+  return value === "correct" || value === "incorrect";
+}
+
 export const FIRST_BOX = 1;
 export const TOP_BOX = 5;
 

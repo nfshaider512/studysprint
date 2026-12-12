@@ -1,6 +1,6 @@
 import { validateCard, type CardFieldErrors, type CardInput } from "@/domain/card";
 import { validateDeckName } from "@/domain/deck";
-import { nextBox, type AnswerResult } from "@/domain/leitner";
+import { isAnswerResult, nextBox } from "@/domain/leitner";
 import { sortForStudy } from "@/domain/study";
 import type { Card, Deck, DeckRepository } from "./repository";
 
@@ -73,14 +73,18 @@ export async function startSession(
 
 export type RecordAnswerResult =
   | { ok: true; box: number }
-  | { ok: false; reason: "card-not-found" };
+  | { ok: false; reason: "card-not-found" }
+  | { ok: false; reason: "invalid-result" };
 
 // Applies the Leitner rule to the card's stored Box and saves the result.
+// The result comes from the browser, so anything but "correct" or
+// "incorrect" is rejected before the card is touched.
 export async function recordAnswer(
   repo: DeckRepository,
   cardId: string,
-  result: AnswerResult,
+  result: unknown,
 ): Promise<RecordAnswerResult> {
+  if (!isAnswerResult(result)) return { ok: false, reason: "invalid-result" };
   const card = await repo.getCard(cardId);
   if (!card) return { ok: false, reason: "card-not-found" };
   const box = nextBox(card.box, result);
