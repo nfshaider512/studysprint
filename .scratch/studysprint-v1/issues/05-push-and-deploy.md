@@ -14,11 +14,11 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 
 **Spec:** `.scratch/studysprint-v1/spec.md` (Testing and Deployment Requirements; S10, S11; AC22, AC26–AC34)
 
-**Branch:** `ticket/05-push-and-deploy`, merged into `main` after each stage.
+**Branch:** `ticket-5`, merged into `main` after each stage.
 
 **Blocked by:** 01 (Create and list decks) to start. The final production check (stage 4) is blocked by 04 (Frontend design, security verification and regression check).
 
-**Status:** ready-for-agent
+**Status:** done
 
 ### Stage 1: Initial deployment (after 01)
 
@@ -40,15 +40,15 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 
 ### Stage 4: Final production verification (after 04 is merged, all functionality complete)
 
-- [ ] `main` and all ticket branches are pushed, and the final Vercel deployment from `main` succeeds.
-- [ ] AC22 is re-checked: Row Level Security is enabled with no policies on both tables in the Supabase project.
-- [ ] AC26 and AC28: `npm test` passes with at least 6 tests on the final `main`, including T1–T6.
-- [ ] AC27: on the live URL, creating a Deck, adding a Card and completing a Study Session all work, and the Card's Box change is visible on the Deck page afterwards.
-- [ ] AC31–AC34: the finished design shows on the live URL on a mobile and a desktop screen: off-white background, accent colour, card flip, and Got it and Missed it buttons.
-- [ ] AC29: each stage's result is recorded below, showing a deployment existed from ticket 01 onward.
-- [ ] AC30: the README's "Claude Code skills used" section lists every skill actually run (expected: `grill-me`, `to-spec`, `to-tickets`, `implement`, `frontend-design`, plus any others actually run), and none that weren't.
-- [ ] `git log` on `main` shows at least 6 meaningful commits.
-- [ ] Each stage's result (date, deployment status, pass or fail) is recorded in this ticket under `## Comments`.
+- [x] `main` and all ticket branches are pushed, and the final Vercel deployment from `main` succeeds.
+- [x] AC22 is re-checked: Row Level Security is enabled with no policies on both tables in the Supabase project.
+- [x] AC26 and AC28: `npm test` passes with at least 6 tests on the final `main`, including T1–T6.
+- [x] AC27: on the live URL, creating a Deck, adding a Card and completing a Study Session all work, and the Card's Box change is visible on the Deck page afterwards.
+- [x] AC31–AC34: the finished design shows on the live URL on a mobile and a desktop screen: off-white background, accent colour, card flip, and Got it and Missed it buttons.
+- [x] AC29: each stage's result is recorded below, showing a deployment existed from ticket 01 onward.
+- [x] AC30: the README's "Claude Code skills used" section lists every skill actually run (expected: `grill-me`, `to-spec`, `to-tickets`, `implement`, `frontend-design`, plus any others actually run), and none that weren't.
+- [x] `git log` on `main` shows at least 6 meaningful commits.
+- [x] Each stage's result (date, deployment status, pass or fail) is recorded in this ticket under `## Comments`.
 
 ## Comments
 
@@ -121,3 +121,29 @@ Checked in Chrome on https://studysprint-bice.vercel.app/, Science deck, sample 
   - Fix: `recordAnswerAction` now calls `refresh()` after a saved answer, which clears the pages the browser keeps for Back and Forward. Merged from `fix-3-back-button` as `83f08ed` and deployed.
   - Live re-check: answered Sample D Got it (2→3), and the study session carried on to card 2 of 4. Pressing Back then showed D in Box 3 in study order, matching Supabase (A=3, B=5, C=3, D=3).
 - **Not automated:** `refresh()` only changes the browser's cache, and server actions have no unit tests in this project, so this check was done in the browser. The ticket 04 regression run repeats it.
+
+### 2026-12-13: Stage 4 (final production verification): pass
+
+- **Pushed and deployed:**
+  - `main` at `4aa3048` (merge of `ticket-4`) is live. Vercel deployed it about 30 s after the push.
+  - All branches are on GitHub: `main`, `ticket-1`, `ticket-2`, `ticket-3`, `ticket-4`, `fix-3-back-button`. `ticket-5` is pushed with this record.
+- **AC22:** you checked it in the Supabase SQL editor on 2026-12-13. `decks` and `cards` both have `rls_enabled = true`, and there are no `pg_policies` rows. No migration has run since.
+- **AC26 and AC28:** `npm test` on the final `main` passes 71 tests in 7 files, including T1–T6. It also passed on a fresh clone.
+- **AC27 (live, Chrome, 2026-12-13):**
+  - Created deck "Final check", which was listed first.
+  - Added the card "Final check: where does a new card start?", shown in Box 1.
+  - Study: the card flipped; Got it led to "Session complete".
+  - "Back to the deck" showed Box 2 with two filled dots, and Supabase showed `box = 2`.
+  - You will delete the deck afterwards.
+- **AC31–AC34 (live):**
+  - Desktop: paper background, cobalt buttons, ruled card that flips, Got it (filled, ✓) and Missed it (outlined, ↺).
+  - 375 px: page background `rgb(244, 242, 236)`, Create deck button `rgb(43, 68, 199)`, card flipped, both answer buttons side by side, no horizontal scrolling on the home or study page.
+- **AC29:** Stages 1–4 are recorded in this ticket. A deployment has existed since ticket 01 (Stage 1, 2026-12-12).
+- **AC30:** the README lists every skill run:
+  - `setup-matt-pocock-skills`, `grill-me` (`grilling`), `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review` and `frontend-design`;
+  - plus the browser-tool skills `claude-in-chrome` and `chrome-browser`, used to drive Chrome.
+- **Commits:** `git log` on `main` shows 88 commits.
+
+**Outside this ticket, still open:**
+- **AC23 (ticket 04):** needs the publishable key.
+- **Failed save (ticket 03):** fails when the connection itself drops; see ticket 03's Comments.
