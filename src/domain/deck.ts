@@ -1,13 +1,10 @@
+import { charLength } from "./text";
+
 export const DECK_NAME_MAX_LENGTH = 80;
 
 export type DeckNameResult =
   | { ok: true; value: string }
   | { ok: false; error: string };
-
-// Counts Unicode code points, matching PostgreSQL's char_length.
-function charLength(text: string): number {
-  return [...text].length;
-}
 
 export function validateDeckName(input: string): DeckNameResult {
   const value = input.trim();
