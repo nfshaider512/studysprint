@@ -13,6 +13,22 @@
   --color-accent-tint: #dfe4f8; /* ruled lines on cards */
   --color-error: #a12a1f; /* error text only, 6.5:1 on paper */
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+
+  /* The card rises off the desk while it turns over, then settles. */
+  --animate-card-lift: card-lift 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* The Session complete tick draws itself once. */
+  --animate-draw: draw 450ms ease-out 150ms both;
+
+  @keyframes card-lift {
+    50% {
+      transform: translateY(-0.5rem);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
 }
 
 html,
