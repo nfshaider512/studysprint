@@ -41,3 +41,28 @@ describe("validateCard: back is required", () => {
     });
   });
 });
+
+describe("validateCard: 200-character limit", () => {
+  it("accepts a front and back of exactly 200 characters", () => {
+    const text = "a".repeat(200);
+    expect(validateCard({ front: text, back: text })).toEqual({
+      ok: true,
+      value: { front: text, back: text },
+    });
+  });
+
+  it("rejects a 201-character front", () => {
+    expect(validateCard({ front: "a".repeat(201), back: "ok" })).toEqual({
+      ok: false,
+      errors: { front: "Front must be 200 characters or fewer" },
+    });
+  });
+
+  it("counts each emoji as one character", () => {
+    expect(validateCard({ front: "😀".repeat(200), back: "ok" }).ok).toBe(true);
+    expect(validateCard({ front: "😀".repeat(201), back: "ok" })).toEqual({
+      ok: false,
+      errors: { front: "Front must be 200 characters or fewer" },
+    });
+  });
+});
