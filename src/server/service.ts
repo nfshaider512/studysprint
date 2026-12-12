@@ -1,5 +1,6 @@
 import { validateCard, type CardFieldErrors, type CardInput } from "@/domain/card";
 import { validateDeckName } from "@/domain/deck";
+import { nextBox, type AnswerResult } from "@/domain/leitner";
 import { sortForStudy } from "@/domain/study";
 import type { Card, Deck, DeckRepository } from "./repository";
 
@@ -68,4 +69,19 @@ export async function startSession(
     deck: { id: loaded.deck.id, name: loaded.deck.name },
     cards: loaded.cards.map(({ id, front, back }) => ({ id, front, back })),
   };
+}
+
+export type RecordAnswerResult = { ok: true; box: number };
+
+// Applies the Leitner rule to the card's stored Box and saves the result.
+export async function recordAnswer(
+  repo: DeckRepository,
+  cardId: string,
+  result: AnswerResult,
+): Promise<RecordAnswerResult> {
+  const card = await repo.getCard(cardId);
+  if (!card) throw new Error("Card not found");
+  const box = nextBox(card.box, result);
+  await repo.setCardBox(cardId, box);
+  return { ok: true, box };
 }

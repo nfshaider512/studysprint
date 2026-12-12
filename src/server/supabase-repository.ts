@@ -102,5 +102,19 @@ export function createSupabaseRepository(): DeckRepository {
       if (error) throw new Error(`Could not add card: ${error.message}`);
       return toCard(data);
     },
+    async getCard(id) {
+      if (!isUuid(id)) return null;
+      const { data, error } = await supabase
+        .from("cards")
+        .select(CARD_COLUMNS)
+        .eq("id", id)
+        .maybeSingle<CardRow>();
+      if (error) throw new Error(`Could not load card: ${error.message}`);
+      return data ? toCard(data) : null;
+    },
+    async setCardBox(id, box) {
+      const { error } = await supabase.from("cards").update({ box }).eq("id", id);
+      if (error) throw new Error(`Could not save card box: ${error.message}`);
+    },
   };
 }

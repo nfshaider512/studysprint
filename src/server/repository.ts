@@ -21,4 +21,6 @@ export interface DeckRepository {
   getDeck(id: string): Promise<Deck | null>; // null when no such deck
   listCards(deckId: string): Promise<Card[]>;
   addCard(deckId: string, front: string, back: string): Promise<Card>; // new cards start in Box 1
+  getCard(id: string): Promise<Card | null>; // null when no such card
+  setCardBox(id: string, box: number): Promise<void>;
 }
