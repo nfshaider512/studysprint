@@ -22,7 +22,7 @@ Record the outcome of the security and regression checks in a short checklist ap
 
 **Blocked by:** 03 (Study a deck with Leitner answers).
 
-**Status:** done, except AC23 (needs a publishable key; see Comments)
+**Status:** done
 
 ### Frontend design
 
@@ -38,7 +38,7 @@ Record the outcome of the security and regression checks in a short checklist ap
 ### Security verification
 
 - [x] AC22: Row Level Security is enabled on `decks` and `cards`, and `pg_policies` shows no policies for either table.
-- [ ] AC23: REST requests with the publishable (anon) key return no rows from either table, and inserts into either table fail.
+- [x] AC23: REST requests with the publishable (anon) key return no rows from either table, and inserts into either table fail.
 - [x] AC24: after `npm run build`, the `.next` output and the rendered page HTML don't contain the `SUPABASE_SECRET_KEY` value, and no `NEXT_PUBLIC_` environment variable holds a Supabase key or URL.
 - [x] AC25: `git ls-files` shows no `.env*` file except `.env.example`, and searching the Git history finds no secret value.
 - [x] Every Supabase access goes through the server-only module. No client component imports it.
@@ -157,3 +157,15 @@ Test data added and kept, because the app can't delete: the "Regression check" d
 - To close AC23: create or copy the publishable key in Supabase, then run the two `curl` checks per table. Expect `[]` from the reads and an error from the inserts.
 
 **Test data now in the database:** decks "Regression check" (3 cards), "Mobile check" (1 card) and "anon test" (no cards). The app can't delete them; they can be removed in the Supabase table editor if wanted.
+
+### 2026-12-13: AC23 passed
+
+- **How it was run:** with the publishable key, read from `.env.local` as `SUPABASE_PUBLISHABLE_KEY` and never printed. The script refuses to run if that key is missing or the same as the secret key. Against the Supabase REST API, for each table it sent one `GET ?select=*` and one `POST` insert.
+- **Results:**
+  - `decks` read: HTTP 401, `42501` permission denied, no rows.
+  - `decks` insert: HTTP 401, `42501` permission denied.
+  - `cards` read: HTTP 401, `42501` permission denied, no rows.
+  - `cards` insert: HTTP 401, `42501` permission denied.
+- **Nothing was written:** row counts were the same before and after (7 decks, 6 cards), and no `AC23` row exists.
+- **Why it is refused:** the `anon` role has no table privileges (the migrations revoke them), and Row Level Security is on with no policies. The request is refused before Row Level Security is even reached, which is stricter than "returns no rows".
+- **Test data:** "anon test" and the earlier test decks were deleted by you. That leaves only the deck counts above.
