@@ -35,8 +35,8 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 
 ### Stage 3: After 03 is merged
 
-- [ ] `main` and the ticket 03 branch are pushed, and the Vercel deployment succeeds.
-- [ ] On the live URL, a Study Session follows study order, Got it and Missed it update Boxes, and "Session complete" is shown.
+- [x] `main` and the ticket 03 branch are pushed, and the Vercel deployment succeeds.
+- [ ] On the live URL, a Study Session follows study order, Got it and Missed it update Boxes, and "Session complete" is shown. _(Order and Box updates verified 2026-12-12; the "Session complete" screen still needs a check in a browser, see Comments.)_
 
 ### Stage 4: Final production verification (after 04 is merged, all functionality complete)
 
@@ -82,3 +82,26 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
   - `/decks/not-a-uuid` serves the not-found boundary (HTTP 200 with `NEXT_HTTP_ERROR_FALLBACK;404`, the known AC6 status-code deviation in the spec).
   - The Physics deck page shows "What is ATP?" in Box 1.
   - `cards` holds 1 row, in Box 1.
+
+### 2026-12-12: Stage 3 (after ticket 03 was merged): partly verified
+
+- **Pushed:** `main` at `552ec99` (merge of `ticket-3`) and the `ticket-3` branch at `0f79672`. The only env file in the tree is `.env.example`.
+- **Supabase:**
+  - `0003_allow_card_box_update.sql` is applied.
+  - You confirmed in `information_schema.column_privileges` that `service_role` has `UPDATE` on `cards.box` only, and that `anon` and `authenticated` have no rows.
+- **Vercel:** the deployment of `552ec99` went live about 30 s after the push.
+- **Live checks on https://studysprint-bice.vercel.app/, using four sample cards ("Sample A" to "Sample D") in the Science deck:**
+  - Added by Claude through the app, with your approval to run the checks. They stay in the database, because the app has no delete.
+  - The deck page shows the Study button.
+  - `/decks/<Science>/study` shows "Study: Science", "Card 1 of 4" and Show answer.
+  - The session order was A, C (Box 1, oldest first), then B, D (Box 3), matching Supabase.
+  - The answers, sent through the live answer action exactly as the Study page sends them, all returned `ok`: A Got it (1→2), C Got it (1→2), B Got it (3→4), D Missed it (3→1).
+  - A read-only Supabase query showed A=2, B=4, C=2, D=1, and the live deck page showed the same Boxes in study order.
+- **Checked locally before merging** (production build against the same Supabase project):
+  - A three-session run on the same sample cards gave the expected Boxes after every answer.
+  - An interrupted session kept the answers already given.
+  - Missed it reset cards from Boxes 2 and 3 to Box 1.
+  - Each next session put lower Boxes first.
+- **Still open (needs a browser running JavaScript):**
+  - Seeing the "Session complete" screen.
+  - Whether the browser Back button shows old Boxes on the deck page. If it does, add `refresh()` to the answer action.
