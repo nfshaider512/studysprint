@@ -66,3 +66,12 @@ describe("validateCard: 200-character limit", () => {
     });
   });
 });
+
+describe("validateCard: back length", () => {
+  it("T6: rejects a card with a 201-character back", () => {
+    expect(validateCard({ front: "What is ATP?", back: "a".repeat(201) })).toEqual({
+      ok: false,
+      errors: { back: "Back must be 200 characters or fewer" },
+    });
+  });
+});
