@@ -9,3 +9,19 @@ describe("validateCard", () => {
     });
   });
 });
+
+describe("validateCard: front is required", () => {
+  it("T5: rejects a card with an empty front", () => {
+    expect(validateCard({ front: "", back: "Energy currency" })).toEqual({
+      ok: false,
+      errors: { front: "Front is required" },
+    });
+  });
+
+  it("rejects a whitespace-only front", () => {
+    expect(validateCard({ front: "   ", back: "Energy currency" })).toEqual({
+      ok: false,
+      errors: { front: "Front is required" },
+    });
+  });
+});
