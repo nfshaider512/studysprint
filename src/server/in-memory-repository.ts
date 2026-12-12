@@ -41,5 +41,13 @@ export function createInMemoryRepository(): DeckRepository {
       cards.push(card);
       return card;
     },
+    async getCard(id) {
+      const card = cards.find((c) => c.id === id);
+      return card ? { ...card } : null;
+    },
+    async setCardBox(id, box) {
+      const card = cards.find((c) => c.id === id);
+      if (card) card.box = box;
+    },
   };
 }

@@ -1,5 +1,6 @@
 import { validateCard, type CardFieldErrors, type CardInput } from "@/domain/card";
 import { validateDeckName } from "@/domain/deck";
+import { isAnswerResult, nextBox } from "@/domain/leitner";
 import { sortForStudy } from "@/domain/study";
 import type { Card, Deck, DeckRepository } from "./repository";
 
@@ -51,4 +52,42 @@ export async function addCard(
   }
   const { front, back } = validation.value;
   return { ok: true, card: await repo.addCard(deckId, front, back) };
+}
+
+// What the browser gets for a Study Session: cards in study order, with no
+// Box numbers (the server works out Boxes itself when answers come back).
+export type StudyCard = { id: string; front: string; back: string };
+export type StudySessionData = { deck: { id: string; name: string }; cards: StudyCard[] };
+
+export async function startSession(
+  repo: DeckRepository,
+  deckId: string,
+): Promise<StudySessionData | null> {
+  const loaded = await getDeckWithCards(repo, deckId);
+  if (!loaded) return null;
+  return {
+    deck: { id: loaded.deck.id, name: loaded.deck.name },
+    cards: loaded.cards.map(({ id, front, back }) => ({ id, front, back })),
+  };
+}
+
+export type RecordAnswerResult =
+  | { ok: true; box: number }
+  | { ok: false; reason: "card-not-found" }
+  | { ok: false; reason: "invalid-result" };
+
+// Applies the Leitner rule to the card's stored Box and saves the result.
+// The result comes from the browser, so anything but "correct" or
+// "incorrect" is rejected before the card is touched.
+export async function recordAnswer(
+  repo: DeckRepository,
+  cardId: string,
+  result: unknown,
+): Promise<RecordAnswerResult> {
+  if (!isAnswerResult(result)) return { ok: false, reason: "invalid-result" };
+  const card = await repo.getCard(cardId);
+  if (!card) return { ok: false, reason: "card-not-found" };
+  const box = nextBox(card.box, result);
+  await repo.setCardBox(cardId, box);
+  return { ok: true, box };
 }

@@ -27,7 +27,15 @@ async function DeckView({ deckId }: { deckId: string }) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold break-words">{deck.name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold break-words">{deck.name}</h1>
+        <Link
+          href={`/decks/${deck.id}/study`}
+          className="rounded bg-gray-900 px-4 py-2 text-white"
+        >
+          Study
+        </Link>
+      </div>
       <section aria-labelledby="add-card-heading" className="flex flex-col gap-3">
         <h2 id="add-card-heading" className="text-xl font-semibold">
           Add a card
