@@ -12,7 +12,13 @@ import {
   newSessionState,
 } from "@/domain/session";
 import type { StudyCard } from "@/server/service";
-import { errorText, mutedText, primaryButton } from "@/app/ui/styles";
+import {
+  errorText,
+  mutedText,
+  studyPrimaryButton,
+  studySecondaryButton,
+  textLink,
+} from "@/app/ui/styles";
 import { recordAnswerAction } from "./actions";
 
 export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCard[] }) {
@@ -25,7 +31,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
     return (
       <section className="flex flex-col items-start gap-4" aria-live="polite">
         <h2 className="text-2xl font-bold">Session complete</h2>
-        <Link href={`/decks/${deckId}`} className={primaryButton}>
+        <Link href={`/decks/${deckId}`} className={textLink}>
           Back to the deck
         </Link>
       </section>
@@ -58,7 +64,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
         <button
           type="button"
           onClick={() => setSession(reveal)}
-          className={`${primaryButton} min-h-12 text-lg sm:self-start`}
+          className={`${studyPrimaryButton} sm:self-start`}
         >
           Show answer
         </button>
@@ -68,7 +74,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
             type="button"
             onClick={() => answer("correct")}
             disabled={saving}
-            className={`${primaryButton} min-h-12 gap-2 text-lg sm:min-w-40`}
+            className={`${studyPrimaryButton} sm:min-w-40`}
           >
             <span aria-hidden="true">✓</span>
             Got it
@@ -77,7 +83,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
             type="button"
             onClick={() => answer("incorrect")}
             disabled={saving}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-ink bg-card px-5 py-2 text-lg font-bold text-ink disabled:opacity-60 sm:min-w-40"
+            className={`${studySecondaryButton} sm:min-w-40`}
           >
             <span aria-hidden="true">↺</span>
             Missed it
@@ -95,7 +101,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
 
 // An index card: accent header rule, faint ruled lines, flips on reveal.
 // Both faces share one grid cell, so the card is as tall as its longer side.
-const face =
+const cardFaceClasses =
   "col-start-1 row-start-1 flex flex-col rounded-lg border-t-4 border-accent bg-card px-6 py-9 shadow-[0_1px_0_#d8d3c7,0_8px_24px_-12px_#5b574f66] backface-hidden " +
   "bg-[linear-gradient(transparent_calc(100%-1px),var(--color-accent-tint)_1px)] bg-size-[100%_2.25rem] sm:px-10";
 
@@ -107,12 +113,12 @@ function FlashCard({ front, back, revealed }: { front: string; back: string; rev
           revealed ? "rotate-y-180" : ""
         }`}
       >
-        <div className={face} aria-hidden={revealed}>
+        <div className={cardFaceClasses} aria-hidden={revealed}>
           <p className="min-h-[6.75rem] text-2xl leading-9 font-bold break-words sm:min-h-[11.25rem] sm:text-3xl">
             {front}
           </p>
         </div>
-        <div className={`${face} rotate-y-180`} aria-hidden={!revealed}>
+        <div className={`${cardFaceClasses} rotate-y-180`} aria-hidden={!revealed}>
           {revealed && (
             <>
               <p className={`${mutedText} leading-9 break-words`}>{front}</p>

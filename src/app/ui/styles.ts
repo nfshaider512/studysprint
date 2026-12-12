@@ -1,6 +1,14 @@
 // Shared class lists so every page uses the same controls.
-export const primaryButton =
-  "inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-5 py-2 font-bold text-white disabled:opacity-60";
+const buttonShape =
+  "inline-flex items-center justify-center gap-2 rounded-md px-5 py-2 font-bold disabled:opacity-60";
+const accentFill = "bg-accent text-white";
+const inkOutline = "border-2 border-ink bg-card text-ink";
+
+export const primaryButton = `${buttonShape} min-h-11 ${accentFill}`;
+
+// Larger buttons for the study session (Show answer, Got it, Missed it).
+export const studyPrimaryButton = `${buttonShape} min-h-12 text-lg ${accentFill}`;
+export const studySecondaryButton = `${buttonShape} min-h-12 text-lg ${inkOutline}`;
 
 export const textLink = "font-bold text-accent underline underline-offset-4";
 
