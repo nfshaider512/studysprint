@@ -20,6 +20,7 @@ import {
   textLink,
 } from "@/app/ui/styles";
 import { recordAnswerAction } from "./actions";
+import { saveAnswer } from "./save-answer";
 
 export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCard[] }) {
   // The order is fixed here, once, for the whole session.
@@ -44,7 +45,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
   function answer(result: AnswerResult) {
     setError(null);
     startSaving(async () => {
-      const saved = await recordAnswerAction(card.id, result);
+      const saved = await saveAnswer(() => recordAnswerAction(card.id, result));
       if (saved.ok) {
         setSession(advance);
       } else {

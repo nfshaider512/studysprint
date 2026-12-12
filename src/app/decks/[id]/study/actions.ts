@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { recordAnswer } from "@/server/service";
 import { createSupabaseRepository } from "@/server/supabase-repository";
+import { SAVE_FAILED } from "./save-answer";
 
 export type RecordAnswerActionResult = { ok: true } | { ok: false; error: string };
 
@@ -34,6 +35,6 @@ export async function recordAnswerAction(
     };
   } catch (error) {
     console.error(error);
-    return { ok: false, error: "Could not save your answer. Please try again." };
+    return { ok: false, error: SAVE_FAILED };
   }
 }
