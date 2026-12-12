@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { readTextField } from "@/server/form-data";
 import { createDeck } from "@/server/service";
 import { createSupabaseRepository } from "@/server/supabase-repository";
 
@@ -13,7 +14,7 @@ export async function createDeckAction(
   _previous: CreateDeckFormState,
   formData: FormData,
 ): Promise<CreateDeckFormState> {
-  const name = String(formData.get("name") ?? "");
+  const name = readTextField(formData, "name");
 
   try {
     const result = await createDeck(createSupabaseRepository(), name);

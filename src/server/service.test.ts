@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInMemoryRepository } from "./in-memory-repository";
-import { createDeck, listDecks } from "./service";
+import { addCard, createDeck, getDeckWithCards, listDecks } from "./service";
 
 describe("createDeck", () => {
   it("stores a valid deck with its trimmed name", async () => {
@@ -38,5 +38,77 @@ describe("listDecks", () => {
 
   it("returns an empty list when there are no decks", async () => {
     expect(await listDecks(createInMemoryRepository())).toEqual([]);
+  });
+});
+
+describe("getDeckWithCards", () => {
+  it("returns a new deck with no cards", async () => {
+    const repo = createInMemoryRepository();
+    const created = await createDeck(repo, "Biology");
+    if (!created.ok) throw new Error("setup failed");
+
+    expect(await getDeckWithCards(repo, created.deck.id)).toEqual({ deck: created.deck, cards: [] });
+  });
+
+  it("returns null for a deck id that doesn't exist", async () => {
+    expect(await getDeckWithCards(createInMemoryRepository(), "no-such-deck")).toBeNull();
+  });
+});
+
+async function repoWithDeck(name = "Biology") {
+  const repo = createInMemoryRepository();
+  const created = await createDeck(repo, name);
+  if (!created.ok) throw new Error("setup failed");
+  return { repo, deckId: created.deck.id };
+}
+
+describe("addCard", () => {
+  it("stores a valid card with trimmed text, in Box 1, linked to its deck", async () => {
+    const { repo, deckId } = await repoWithDeck();
+
+    const result = await addCard(repo, deckId, { front: "  What is ATP?  ", back: " Energy currency " });
+
+    expect(result).toMatchObject({ ok: true });
+    const loaded = await getDeckWithCards(repo, deckId);
+    expect(loaded?.cards).toEqual([
+      expect.objectContaining({ deckId, front: "What is ATP?", back: "Energy currency", box: 1 }),
+    ]);
+  });
+});
+
+describe("addCard: invalid input", () => {
+  it.each([
+    [{ front: "", back: "Energy currency" }, { front: "Front is required" }],
+    [{ front: "What is ATP?", back: "a".repeat(201) }, { back: "Back must be 200 characters or fewer" }],
+    [{ front: "   ", back: "" }, { front: "Front is required", back: "Back is required" }],
+  ])("rejects %j and stores nothing", async (input, errors) => {
+    const { repo, deckId } = await repoWithDeck();
+
+    expect(await addCard(repo, deckId, input)).toEqual({ ok: false, reason: "invalid", errors });
+    expect((await getDeckWithCards(repo, deckId))?.cards).toEqual([]);
+  });
+});
+
+describe("addCard: unknown deck", () => {
+  it("rejects a card for a deck that doesn't exist and stores nothing", async () => {
+    const { repo, deckId } = await repoWithDeck();
+
+    expect(await addCard(repo, "no-such-deck", { front: "Q", back: "A" })).toEqual({
+      ok: false,
+      reason: "deck-not-found",
+    });
+    expect((await getDeckWithCards(repo, deckId))?.cards).toEqual([]);
+  });
+});
+
+describe("getDeckWithCards: study order", () => {
+  it("lists a deck's cards oldest first when they share a box", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    await addCard(repo, deckId, { front: "first", back: "1" });
+    await addCard(repo, deckId, { front: "second", back: "2" });
+    await addCard(repo, deckId, { front: "third", back: "3" });
+
+    const loaded = await getDeckWithCards(repo, deckId);
+    expect(loaded?.cards.map((c) => c.front)).toEqual(["first", "second", "third"]);
   });
 });

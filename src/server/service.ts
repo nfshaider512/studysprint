@@ -1,5 +1,7 @@
+import { validateCard, type CardFieldErrors, type CardInput } from "@/domain/card";
 import { validateDeckName } from "@/domain/deck";
-import type { Deck, DeckRepository } from "./repository";
+import { sortForStudy } from "@/domain/study";
+import type { Card, Deck, DeckRepository } from "./repository";
 
 export type CreateDeckResult =
   | { ok: true; deck: Deck }
@@ -16,4 +18,37 @@ export async function createDeck(repo: DeckRepository, name: string): Promise<Cr
 export async function listDecks(repo: DeckRepository): Promise<Deck[]> {
   const decks = await repo.listDecks();
   return decks.toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+}
+
+export type DeckWithCards = { deck: Deck; cards: Card[] };
+
+// A deck and its cards in study order, or null if the deck doesn't exist.
+export async function getDeckWithCards(
+  repo: DeckRepository,
+  deckId: string,
+): Promise<DeckWithCards | null> {
+  const deck = await repo.getDeck(deckId);
+  if (!deck) return null;
+  return { deck, cards: sortForStudy(await repo.listCards(deckId)) };
+}
+
+export type AddCardResult =
+  | { ok: true; card: Card }
+  | { ok: false; reason: "invalid"; errors: CardFieldErrors }
+  | { ok: false; reason: "deck-not-found" };
+
+export async function addCard(
+  repo: DeckRepository,
+  deckId: string,
+  input: CardInput,
+): Promise<AddCardResult> {
+  if (!(await repo.getDeck(deckId))) {
+    return { ok: false, reason: "deck-not-found" };
+  }
+  const validation = validateCard(input);
+  if (!validation.ok) {
+    return { ok: false, reason: "invalid", errors: validation.errors };
+  }
+  const { front, back } = validation.value;
+  return { ok: true, card: await repo.addCard(deckId, front, back) };
 }
