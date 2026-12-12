@@ -1,0 +1,48 @@
+# StudySprint
+
+A small flashcard app that uses a five-box Leitner system. Students create decks, add cards, and study the cards they know least first.
+
+Specification: [`.scratch/studysprint-v1/spec.md`](.scratch/studysprint-v1/spec.md). Tickets: [`.scratch/studysprint-v1/issues/`](.scratch/studysprint-v1/issues/).
+
+## Stack
+
+Next.js (App Router) with TypeScript, Tailwind CSS, Supabase PostgreSQL, Vitest, npm, and Vercel.
+
+## Setup
+
+1. Install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env.local` and fill in your Supabase project's URL and secret key. Both are server-side only: never prefix them with `NEXT_PUBLIC_`, and never commit `.env.local`.
+3. In the Supabase SQL editor, run each file in `supabase/migrations/` in order. Each one enables Row Level Security with no policies, and grants table access only to `service_role`, the role the secret key uses.
+4. Start the app:
+
+   ```sh
+   npm run dev
+   ```
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm test` | Run all Vitest tests (no database needed) |
+| `npm run typecheck` | Generate Next.js route types and type-check |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Production build |
+
+## Claude Code skills used
+
+Only skills that have actually been run are listed here.
+
+| Date | Skill | What it produced |
+| --- | --- | --- |
+| 2026-12-12 | `setup-matt-pocock-skills` | Agent configuration in `CLAUDE.md` and `docs/agents/`: a local-markdown issue tracker, default triage labels, and single-context domain docs |
+| 2026-12-12 | `grill-me` (runs `grilling`) | The requirements interview that settled the v1 scope, Leitner rules, validation limits, schema and security approach |
+| 2026-12-12 | `to-spec` | `.scratch/studysprint-v1/spec.md` |
+| 2026-12-12 | `to-tickets` | The five tickets in `.scratch/studysprint-v1/issues/` |
+| 2026-12-12 | `implement` | Ticket 01: project setup, deck creation and the deck list |
+| 2026-12-12 | `tdd` | Test-first deck name validation and the deck service (ticket 01) |
