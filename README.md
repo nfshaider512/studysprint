@@ -54,3 +54,5 @@ Only skills that have actually been run are listed here.
 | 2026-12-12 | `code-review` | Standards and spec review of ticket 04 (design, security and regression) |
 | 2026-12-12 | `claude-in-chrome`, `chrome-browser` | Browser tooling: drove Chrome for the live and local browser checks (tickets 03–05) |
 | 2026-12-13 | `code-review` | Standards and spec review of the FR6 failed-save fix (`fix-3-failed-save`). Applied: log the caught error, rename the message constant |
+| 2026-12-13 | `frontend-design` | UI polish (`ui-polish`): smoother card flip with a lift, stacked index-card deck list, study progress bar, button press states, a self-drawing tick on Session complete |
+| 2026-12-13 | `code-review` | Standards and spec review of `ui-polish`. Applied: a shared easing token, deck shadows as theme tokens, no press shrink with reduced motion |

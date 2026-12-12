@@ -4,6 +4,13 @@ import { listDecks } from "@/server/service";
 import { createSupabaseRepository } from "@/server/supabase-repository";
 import { mutedText } from "./ui/styles";
 
+// The stacked sheets come from the shadow-deck tokens in globals.css.
+const deckCard =
+  "flex min-h-14 items-center rounded-md border-t-2 border-accent bg-card px-5 py-3 text-lg font-bold wrap-anywhere " +
+  "shadow-deck transition-[translate,box-shadow,color] duration-200 ease-out " +
+  "hover:-translate-y-0.5 hover:text-accent hover:shadow-deck-raised " +
+  "motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+
 export async function DeckList() {
   await connection(); // read decks at request time, never at build time
   const decks = await listDecks(createSupabaseRepository());
@@ -12,15 +19,13 @@ export async function DeckList() {
     return <p className={mutedText}>No decks yet. Create your first deck above.</p>;
   }
 
-  // Ruled like an index card: one line per deck.
+  // Each deck is a small stack of index cards: the top card, with two
+  // offset sheets behind it, lifts slightly on hover.
   return (
-    <ul className="border-t border-accent-tint">
+    <ul className="flex flex-col gap-6 pr-3 pb-3">
       {decks.map((deck) => (
-        <li key={deck.id} className="border-b border-accent-tint">
-          <Link
-            href={`/decks/${deck.id}`}
-            className="flex min-h-12 items-center py-3 text-lg font-bold wrap-anywhere hover:text-accent"
-          >
+        <li key={deck.id}>
+          <Link href={`/decks/${deck.id}`} className={deckCard}>
             {deck.name}
           </Link>
         </li>

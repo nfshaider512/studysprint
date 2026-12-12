@@ -31,6 +31,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
   if (isComplete(session)) {
     return (
       <section className="flex flex-col items-start gap-4" aria-live="polite">
+        <CompleteTick />
         <h2 className="text-2xl font-bold">Session complete</h2>
         <Link href={`/decks/${deckId}`} className={textLink}>
           Back to the deck
@@ -56,9 +57,18 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
 
   return (
     <section className="flex flex-col gap-5" aria-live="polite">
-      <p className={`${mutedText} font-bold`}>
-        Card {current} of {total}
-      </p>
+      <div className="flex flex-col gap-2">
+        <p className={`${mutedText} font-bold`}>
+          Card {current} of {total}
+        </p>
+        {/* The same figure as the text above, so screen readers skip it. */}
+        <div className="h-1 overflow-hidden rounded-full bg-accent-tint" aria-hidden="true">
+          <div
+            className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out motion-reduce:transition-none"
+            style={{ width: `${(current / total) * 100}%` }}
+          />
+        </div>
+      </div>
       {/* Keyed by card so each new card starts face up instead of flipping back. */}
       <FlashCard key={card.id} front={card.front} back={card.back} revealed={session.revealed} />
       {!session.revealed ? (
@@ -108,9 +118,9 @@ const cardFaceClasses =
 
 function FlashCard({ front, back, revealed }: { front: string; back: string; revealed: boolean }) {
   return (
-    <div className="perspective-distant">
+    <div className={`perspective-distant ${revealed ? "animate-card-lift motion-reduce:animate-none" : ""}`}>
       <div
-        className={`grid grid-cols-[minmax(0,1fr)] transition-transform duration-500 ease-out transform-3d motion-reduce:transition-none ${
+        className={`grid grid-cols-[minmax(0,1fr)] transition-transform duration-650 ease-card transform-3d motion-reduce:transition-none ${
           revealed ? "rotate-y-180" : ""
         }`}
       >
@@ -129,5 +139,24 @@ function FlashCard({ front, back, revealed }: { front: string; back: string; rev
         </div>
       </div>
     </div>
+  );
+}
+
+// A cobalt tick that draws itself once; with reduced motion it is simply shown.
+function CompleteTick() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-12 text-accent" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" stroke="currentColor" strokeWidth="3" className="opacity-25" />
+      <path
+        d="M14 25 l7 7 l13 -15"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        strokeDasharray="1"
+        className="animate-draw motion-reduce:animate-none"
+      />
+    </svg>
   );
 }

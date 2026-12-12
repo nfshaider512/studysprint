@@ -169,3 +169,24 @@ Test data added and kept, because the app can't delete: the "Regression check" d
 - **Nothing was written:** row counts were the same before and after (7 decks, 6 cards), and no `AC23` row exists.
 - **Why it is refused:** the `anon` role has no table privileges (the migrations revoke them), and Row Level Security is on with no policies. The request is refused before Row Level Security is even reached, which is stricter than "returns no rows".
 - **Test data (read-only check, 2026-12-13):** "anon test", "Regression check" and "Mobile check" are gone. The only test deck left is "Final check" (1 card, from ticket 05 Stage 4), for you to delete.
+
+### 2026-12-13: UI polish follow-up (branch `ui-polish`)
+
+You approved this as presentation only within the spec. Keyboard shortcuts, per-box counts and a session recap were left out (FR7, Out of Scope). This entry replaces the "0.5 s" flip timing recorded above.
+
+- **Card flip:** now 650 ms on a shared `--ease-card` curve. The card lifts slightly while it turns (`card-lift`).
+- **Deck list:** each deck is an index card with two stacked sheets behind it (`shadow-deck` theme tokens) and a 2 px hover lift. No counts.
+- **Study page:** a thin cobalt progress bar under "Card n of total", showing the same figure and hidden from screen readers. It is full on the last card, as the text reads "n of n".
+- **Buttons:** pressing one shrinks it to 98%.
+- **Session complete:** a cobalt tick that draws itself once (hidden during its short delay), the heading and the plain "Back to the deck" link. No counts.
+- **Reduced motion:** the flip, lift, hover lift, press shrink, bar and tick all stop moving. The reduced-motion rules come after the motion rules in the built CSS.
+- **Checks:**
+  - 74 tests, typecheck, lint and build all pass.
+  - In Chrome on a local production build at 375, 768 and 1280 px, on the home, deck and study pages: no horizontal scroll, Atkinson Hyperlegible, background `rgb(244, 242, 236)`, answer buttons 48 px.
+  - The Physics card was answered Missed it to reach Session complete. It stayed in Box 1.
+- **Code review:** no blockers. Applied:
+  - one easing token for the flip and the lift;
+  - shadows as theme tokens. The class names built from a template string had been dropped by Tailwind, which caught this;
+  - `--color-sheet` token;
+  - no press shrink with reduced motion;
+  - the tick's start dot hidden.
