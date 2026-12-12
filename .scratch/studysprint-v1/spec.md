@@ -223,7 +223,7 @@ Any npm package beyond those needed for this stack needs approval before it's in
   - `listDecks()`
   - `getDeck(id)`
   - `createDeck(name)`
-  - `listCards(deckId)` (returns cards in study order)
+  - `listCards(deckId)` (returns the deck's cards in no particular order; the service puts them in study order with `sortForStudy`)
   - `addCard(deckId, front, back)`
   - `getCard(id)`
   - `setCardBox(id, box)`
@@ -360,6 +360,8 @@ Any npm package beyond those needed for this stack needs approval before it's in
 - AI features and paid APIs
 
 ## Further Notes
+
+- **AC6 status code (known deviation):** an unknown or malformed deck id shows the not-found page with HTTP status 200 and a `noindex` tag, not 404. With Cache Components the deck is read inside `<Suspense>`, so the page has already started streaming when `notFound()` runs (see Next.js's `notFound` documentation). AC6 requires the not-found page, not a status code, so this meets it.
 
 - There is no `GLOSSARY.md` or ADR yet. The terms in the Glossary section above are the working vocabulary. Settled terms can move to `GLOSSARY.md` through `/domain-modeling` if needed.
 - Because there are no accounts, everyone using a deployment shares the same decks. This is intended for v1, and the server-only access with locked-down RLS stops direct database access from outside the app.
