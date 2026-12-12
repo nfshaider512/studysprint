@@ -1,3 +1,28 @@
+# Project: StudySprint
+
+## Stack
+
+- Next.js App Router with TypeScript
+- Tailwind CSS
+- Supabase PostgreSQL
+- Vitest
+- npm
+- Vercel
+
+## Development rules
+
+- Work on one ticket at a time.
+- Show a plan and wait for approval before coding.
+- Write tests first for all logic.
+- Never delete or weaken tests to make them pass.
+- Keep secrets in environment variables.
+- Never commit .env files.
+- SUPABASE_SECRET_KEY must only be used server-side.
+- Validate card front and back on the server.
+- Both fields are required, maximum 200 characters.
+- Ask before installing new npm packages.
+- Keep code simple and readable.
+
 ## Agent skills
 
 ### Issue tracker
