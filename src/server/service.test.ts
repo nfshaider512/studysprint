@@ -88,3 +88,15 @@ describe("addCard: invalid input", () => {
     expect((await getDeckWithCards(repo, deckId))?.cards).toEqual([]);
   });
 });
+
+describe("addCard: unknown deck", () => {
+  it("rejects a card for a deck that doesn't exist and stores nothing", async () => {
+    const { repo, deckId } = await repoWithDeck();
+
+    expect(await addCard(repo, "no-such-deck", { front: "Q", back: "A" })).toEqual({
+      ok: false,
+      reason: "deck-not-found",
+    });
+    expect((await getDeckWithCards(repo, deckId))?.cards).toEqual([]);
+  });
+});
