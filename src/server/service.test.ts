@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInMemoryRepository } from "./in-memory-repository";
-import { addCard, createDeck, getDeckWithCards, listDecks } from "./service";
+import { addCard, createDeck, getDeckWithCards, listDecks, startSession } from "./service";
 
 describe("createDeck", () => {
   it("stores a valid deck with its trimmed name", async () => {
@@ -110,5 +110,30 @@ describe("getDeckWithCards: study order", () => {
 
     const loaded = await getDeckWithCards(repo, deckId);
     expect(loaded?.cards.map((c) => c.front)).toEqual(["first", "second", "third"]);
+  });
+});
+
+describe("startSession", () => {
+  it("returns every card of the deck once, with only what the browser needs", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    await addCard(repo, deckId, { front: "first", back: "1" });
+    await addCard(repo, deckId, { front: "second", back: "2" });
+
+    const session = await startSession(repo, deckId);
+
+    expect(session?.deck).toEqual({ id: deckId, name: "Biology" });
+    expect(session?.cards).toEqual([
+      { id: expect.any(String), front: "first", back: "1" },
+      { id: expect.any(String), front: "second", back: "2" },
+    ]);
+  });
+
+  it("returns an empty card list for a deck with no cards", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    expect((await startSession(repo, deckId))?.cards).toEqual([]);
+  });
+
+  it("returns null for a deck that doesn't exist", async () => {
+    expect(await startSession(createInMemoryRepository(), "no-such-deck")).toBeNull();
   });
 });
