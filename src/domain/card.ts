@@ -6,5 +6,11 @@ export type CardValidation =
   | { ok: false; errors: CardFieldErrors };
 
 export function validateCard(input: CardInput): CardValidation {
-  return { ok: true, value: { front: input.front.trim(), back: input.back.trim() } };
+  const front = input.front.trim();
+  const back = input.back.trim();
+
+  if (front === "") {
+    return { ok: false, errors: { front: "Front is required" } };
+  }
+  return { ok: true, value: { front, back } };
 }
