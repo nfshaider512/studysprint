@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInMemoryRepository } from "./in-memory-repository";
-import { createDeck, getDeckWithCards, listDecks } from "./service";
+import { addCard, createDeck, getDeckWithCards, listDecks } from "./service";
 
 describe("createDeck", () => {
   it("stores a valid deck with its trimmed name", async () => {
@@ -52,5 +52,26 @@ describe("getDeckWithCards", () => {
 
   it("returns null for a deck id that doesn't exist", async () => {
     expect(await getDeckWithCards(createInMemoryRepository(), "no-such-deck")).toBeNull();
+  });
+});
+
+async function repoWithDeck(name = "Biology") {
+  const repo = createInMemoryRepository();
+  const created = await createDeck(repo, name);
+  if (!created.ok) throw new Error("setup failed");
+  return { repo, deckId: created.deck.id };
+}
+
+describe("addCard", () => {
+  it("stores a valid card with trimmed text, in Box 1, linked to its deck", async () => {
+    const { repo, deckId } = await repoWithDeck();
+
+    const result = await addCard(repo, deckId, { front: "  What is ATP?  ", back: " Energy currency " });
+
+    expect(result).toMatchObject({ ok: true });
+    const loaded = await getDeckWithCards(repo, deckId);
+    expect(loaded?.cards).toEqual([
+      expect.objectContaining({ deckId, front: "What is ATP?", back: "Energy currency", box: 1 }),
+    ]);
   });
 });
