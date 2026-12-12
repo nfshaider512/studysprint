@@ -20,6 +20,8 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 - Add cards (front and back) to a deck.
 - Study a deck with the five-box Leitner rules, lowest box first.
 - Store decks and cards in Supabase PostgreSQL, accessed only from server-side Next.js code.
+- A clean, readable, mobile-responsive interface with a flipping flashcard (see Frontend Design Requirements).
+- Deployed to Vercel early (right after the first ticket), and redeployed after every ticket.
 
 ## Glossary
 
@@ -143,9 +145,24 @@ Validation runs on the server for every write, and the database enforces the sam
 - Exactly 80 (deck) or 200 (card) characters is valid. One more is invalid.
 - Duplicate deck names and duplicate cards are allowed.
 
+## Frontend Design Requirements
+
+The visual design is set using the `frontend-design` Claude Code skill and applied to every page (deck list, deck page, study session). Design changes only presentation: they add no features and change no behaviour, validation or Leitner logic.
+
+| ID | Requirement |
+| --- | --- |
+| UI1 | Every page uses a warm off-white background, never pure white (`#FFFFFF`). |
+| UI2 | Exactly one strong accent colour, used consistently for primary actions (Create deck, Add card, Study, Show answer) and focus rings. Text and controls meet WCAG AA contrast (4.5:1 for body text). |
+| UI3 | In the study session the flashcard is the main element on screen. Its text is at least 20px on mobile and larger on desktop, and the longest allowed text (200 characters) fits without being cut off or overflowing. |
+| UI4 | Show answer flips the card from front to back with a visible flip animation. With `prefers-reduced-motion` set, the back appears without the animation. |
+| UI5 | Got it and Missed it are large, clearly labelled, visually distinct from each other (not by colour alone), and have tap targets of at least 44×44px. |
+| UI6 | At 375px, 768px and 1280px widths every page has no horizontal scrolling, and all forms, buttons, the card and the "n of total" indicator are usable. |
+
+Any new npm package for the design (for example a font or animation library) needs approval before it's installed.
+
 ## Supabase Database Schema
 
-PostgreSQL in Supabase. There are two tables, and Row Level Security is **enabled** on both with **no policies**.
+PostgreSQL in Supabase. One Supabase project is used for both development and production, since the brief doesn't require separate environments. There are two tables, and Row Level Security is **enabled** on both with **no policies**.
 
 ### `decks`
 
@@ -180,12 +197,14 @@ PostgreSQL in Supabase. There are two tables, and Row Level Security is **enable
 - **S7** Secrets live in `.env.local`, which `.gitignore` excludes (`.env*`), and in Vercel's environment settings in production. Only a `.env.example` holding variable names without values may be committed.
 - **S8** Every write is validated on the server (see Field Validations) before it reaches the database.
 - **S9** The browser sends only the card id and the result when answering. The server works out the new box from the stored value.
+- **S10** The single Supabase project is created before ticket 01's database testing. Every migration is applied to it, Row Level Security stays enabled on every table, and no public access policies are ever created.
+- **S11** `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in `.env.local` for local development and in Vercel's environment variables for deployment, and nowhere else. Neither is prefixed `NEXT_PUBLIC_` or committed.
 
 ## Technical Stack
 
 - Next.js (App Router) with TypeScript
 - Tailwind CSS
-- Supabase PostgreSQL, accessed with `@supabase/supabase-js` on the server only
+- Supabase PostgreSQL, accessed with `@supabase/supabase-js` on the server only, in one project for development and production
 - Vitest for automated tests
 - npm as the package manager
 - Vercel for hosting
@@ -228,9 +247,21 @@ Any npm package beyond those needed for this stack needs approval before it's in
 - **Seams:**
   1. Domain functions, tested directly as pure functions.
   2. The StudySprint service, tested with an in-memory repository so that create, add, answer and session behaviour can be checked end to end without Supabase.
-- **Modules tested:** the domain module and the service. Database integration and UI workflows are checked by hand against a real Supabase project before deployment, and again on the deployed app (AC27).
+- **Modules tested:** the domain module and the service. Database integration and UI workflows are checked by hand against the Supabase project before deployment, and again on the deployed app (AC27).
 - **Prior art:** none. The repository has no code yet, and these will be its first tests.
 - **Minimum:** at least 6 passing Vitest tests, runnable with `npm test`.
+- **Mandatory test scenarios:** these six assignment scenarios must each exist as an automated test, written before the code they cover, and pass:
+
+  | ID | Scenario | Expected result | Ticket |
+  | --- | --- | --- | --- |
+  | T1 | Box 2 card answered correct | Moves to Box 3 | 03 |
+  | T2 | Box 5 card answered correct | Stays in Box 5 | 03 |
+  | T3 | Box 4 card answered wrong | Resets to Box 1 | 03 |
+  | T4 | Study order with cards in Boxes 1, 2 and 3 | Box 1 card comes before the Box 2 and Box 3 cards | 02 |
+  | T5 | Card with an empty front | Rejected | 02 |
+  | T6 | Card with a 201-character back | Rejected | 02 |
+
+  Other tests (deck name validation, service behaviour) are welcome, but they don't replace any of T1–T6.
 
 ## Testable Acceptance Criteria
 
@@ -274,22 +305,45 @@ Any npm package beyond those needed for this stack needs approval before it's in
 ### Delivery
 
 - **AC26** `npm test` runs at least 6 Vitest tests, and they all pass.
-- **AC27** The deployed Vercel URL lets a user create a deck, add a card and complete a study session against the production Supabase database.
+- **AC27** The deployed Vercel URL lets a user create a deck, add a card and complete a study session against the Supabase database.
+- **AC28** `npm test` includes and passes the mandatory scenarios T1–T6.
+- **AC29** A working Vercel deployment exists after ticket 01. After tickets 02, 03 and 04 are each merged, the updated deployment is checked on the live URL.
+- **AC30** The `README.md` "Claude Code skills used" section lists each skill actually run, with the date and what it produced, and lists no skill that wasn't run.
+
+### Design
+
+- **AC31** UI1 and UI2: every page has a warm off-white background and one accent colour on primary actions, at WCAG AA contrast.
+- **AC32** UI3 and UI4: the study card has text of at least 20px on mobile, fits 200 characters, and flips from front to back (no animation when reduced motion is requested).
+- **AC33** UI5: Got it and Missed it are distinct without relying on colour, and at least 44×44px.
+- **AC34** UI6: at 375px, 768px and 1280px widths, no page scrolls sideways and every control is usable.
 
 ## Testing and Deployment Requirements
 
-- **Tests:** Vitest, written before implementation, at least 6 passing and meaningful tests covering validation, Leitner transitions and study order. They run with `npm test` and don't use a live database.
+- **Tests:** Vitest, written before implementation, with at least 6 passing and meaningful tests, including the mandatory scenarios T1–T6. They run with `npm test` and don't use a live database.
 - **Workflow:**
   - Plan before code, with approval.
   - Work on one ticket at a time, each on its own Git branch, merged into `main` when done.
   - Tickets are 4–6 vertical slices, kept as files under `.scratch/studysprint-v1/issues/`.
 - **Commits:** at least 6 meaningful commits across the project.
 - **Source control:** the project is pushed to a GitHub repository.
-- **Deployment:**
-  - The app is deployed on Vercel from the GitHub repository.
-  - `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set as Vercel environment variables.
-  - The schema migration is applied to the production Supabase project.
-  - The deployed app passes AC27.
+- **Supabase setup (before ticket 01's database testing):**
+  - The user creates one Supabase project, used for development and production.
+  - Its URL and secret key go into `.env.local`.
+  - Each ticket's migration is applied to that project before the ticket's database checks.
+  - Row Level Security stays enabled with no policies (S10, S11).
+- **Deployment (staged):**
+  1. **After ticket 01:**
+     - The repository is pushed to GitHub and connected to Vercel.
+     - `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set as Vercel environment variables.
+     - The first deployment is checked on the live URL.
+  2. **After tickets 02, 03 and 04:** each is merged, pushed, and checked on the updated deployment.
+  3. **Final production verification, after ticket 04 (all functionality complete):**
+     - RLS is re-checked.
+     - AC26–AC34 are confirmed on the final `main` and the live URL.
+- **Claude Code skills record:**
+  - `README.md` has a "Claude Code skills used" section listing each skill actually run, with the date and what it produced.
+  - Expected skills include `grill-me`, `to-spec`, `to-tickets`, `implement` and `frontend-design`.
+  - A skill is recorded only after it has actually been run, never ahead of time. Other skills that were run (for example `setup-matt-pocock-skills`, `tdd`) are recorded too.
 
 ## Out of Scope
 
