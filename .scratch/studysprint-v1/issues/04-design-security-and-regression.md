@@ -18,11 +18,11 @@ Record the outcome of the security and regression checks in a short checklist ap
 
 **Spec:** `.scratch/studysprint-v1/spec.md` (Frontend Design Requirements UI1–UI6; FR1–FR8 behaviour unchanged; Security Requirements S1–S11; AC22–AC25, AC28, AC31–AC34; Testing Decisions)
 
-**Branch:** `ticket/04-design-security-and-regression`, merged into `main` when done.
+**Branch:** `ticket-4` (named to match tickets 01–03), merged into `main` when done.
 
 **Blocked by:** 03 (Study a deck with Leitner answers).
 
-**Status:** ready-for-agent
+**Status:** done, except AC23 (needs a publishable key; see Comments)
 
 ### Frontend design
 
@@ -37,7 +37,7 @@ Record the outcome of the security and regression checks in a short checklist ap
 
 ### Security verification
 
-- [ ] AC22: Row Level Security is enabled on `decks` and `cards`, and `pg_policies` shows no policies for either table.
+- [x] AC22: Row Level Security is enabled on `decks` and `cards`, and `pg_policies` shows no policies for either table.
 - [ ] AC23: REST requests with the publishable (anon) key return no rows from either table, and inserts into either table fail.
 - [x] AC24: after `npm run build`, the `.next` output and the rendered page HTML don't contain the `SUPABASE_SECRET_KEY` value, and no `NEXT_PUBLIC_` environment variable holds a Supabase key or URL.
 - [x] AC25: `git ls-files` shows no `.env*` file except `.env.example`, and searching the Git history finds no secret value.
@@ -91,7 +91,7 @@ Record the outcome of the security and regression checks in a short checklist ap
 - Got it and Missed it are 48 px tall and at least 154 px wide.
 
 **Security**
-- AC22 (Row Level Security on, no policies) and AC23 (the publishable key gets no rows and can't insert) are still open: you're running those checks.
+- AC22 and AC23: see the dated entry below.
 - AC24 passed:
   - The secret key isn't in any of the 586 `.next` files, and the Supabase URL isn't in any of the 20 browser bundles.
   - The secret isn't in the live HTML of the home, deck and study pages.
@@ -109,18 +109,18 @@ Record the outcome of the security and regression checks in a short checklist ap
 | Workflow | Desktop | 375 px |
 | --- | --- | --- |
 | Create deck: empty name shows "Deck name is required" | pass | pass |
-| Create deck: 82 characters shows the 80-character error and keeps the text | pass | n/a |
-| Create deck "Regression check": listed first | pass | n/a |
+| Create deck: 82 characters shows the 80-character error and keeps the text | pass | pass |
+| Create deck "Regression check" (375 px: "Mobile check"): listed first | pass | pass |
 | Add card: both empty shows both "required" errors | pass | pass |
-| Add card: 201-character back shows the 200-character error | pass | n/a |
-| Three cards added, including one with 200 characters on both sides, all in Box 1 | pass | n/a |
-| Unknown deck shows "Deck not found" | pass | n/a |
+| Add card: 201-character back (375 px: front) shows the 200-character error | pass | pass |
+| Cards added in Box 1: three on desktop (one with 200 characters on both sides), one at 375 px | pass | pass |
+| Unknown deck shows "Deck not found" | pass | pass |
 | Study order: session 1 was card one, two, three; session 2 was two (Box 1), then one and three (Box 2, oldest first) | pass | pass |
 | Card flips on Show answer; Got it and Missed it appear only after | pass | pass |
 | Boxes: Got it 1→2→3; Missed it →1; Science Sample B stayed in Box 5 | pass | pass |
 | "Session complete" shown | pass | pass |
 | Empty deck shows "No cards yet" | pass | pass |
-| Back button after a session shows the new Boxes (fix from `fix-3-back-button`) | pass | n/a |
+| Back button after a session shows the new Boxes (fix from `fix-3-back-button`) | pass | pass |
 
 Every Box change was confirmed with a read-only Supabase query.
 
@@ -130,3 +130,30 @@ Test data added and kept, because the app can't delete: the "Regression check" d
 
 - **FR7:** `3c3fdf2` added "You went through all N cards" to Session complete. The spec says "No counts are shown", so it was a behaviour change despite the "unchanged" tick. Removed; Session complete again shows only the heading and the link back.
 - **Contrast figures:** corrected above (ink 15.2:1, error 6.5:1), recomputed with the WCAG formula. Everything still passes AA.
+
+### 2026-12-13: review follow-ups, mobile regression and security results
+
+**Code-review follow-ups** (`0f7d217`)
+- Shared `studyPrimaryButton` and `studySecondaryButton` styles replace the repeated button classes, and `face` is renamed `cardFaceClasses`.
+- "Back to the deck" on Session complete is a plain text link again, at your request. The accent is now used for Create deck, Add card, Study, Show answer and Got it, plus focus rings and the card's top rule.
+- Kept at your request: the home-page description and the five Box dots.
+
+**Mobile regression (375 px):** the 6 rows that were "n/a" now pass. This was a local production build against Supabase, in a 375 px frame in Chrome.
+- The 82-character deck name shows the 80-character error.
+- Deck "Mobile check" was created and listed first.
+- A 201-character front shows "Front must be 200 characters or fewer", and nothing was saved.
+- One card was added in Box 1.
+- "Deck not found" is shown, with no horizontal scrolling.
+- After studying (Got it 1→2), Back showed Box 2 with two filled dots, matching Supabase.
+- "Session complete" shows no count, as FR7 requires.
+
+**AC22: passed** (your check in the Supabase SQL editor). `decks` and `cards` both show `rls_enabled = true`, and `pg_policies` has no rows for either table.
+
+**AC23: not done, still open.**
+- No publishable (anon) key is set up yet, so the check couldn't run.
+- One attempt was sent with the secret key by mistake. The secret key bypasses Row Level Security, so its results say nothing about AC23.
+  - The insert into `decks` created a deck named "anon test". It's still in the database (confirmed read-only on 2026-12-13, no cards) and shows in the app's deck list.
+  - The `cards` insert with an empty payload returned 400.
+- To close AC23: create or copy the publishable key in Supabase, then run the two `curl` checks per table. Expect `[]` from the reads and an error from the inserts.
+
+**Test data now in the database:** decks "Regression check" (3 cards), "Mobile check" (1 card) and "anon test" (no cards). The app can't delete them; they can be removed in the Supabase table editor if wanted.
