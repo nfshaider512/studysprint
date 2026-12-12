@@ -173,7 +173,9 @@ describe("recordAnswer", () => {
     expect(await recordAnswer(repo, cardId, "incorrect")).toEqual({ ok: true, box: 1 });
     expect(await boxOf(repo, deckId, cardId)).toBe(1);
   });
+});
 
+describe("startSession: study order across boxes", () => {
   it("AC15: the next session shows Boxes 3, 1, 2, 1 as 1, 1, 2, 3, older Box 1 card first", async () => {
     const { repo, deckId } = await repoWithDeck();
     const a = await addTestCard(repo, deckId, "A"); // will be Box 3

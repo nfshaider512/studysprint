@@ -9,14 +9,14 @@ import {
   isComplete,
   position,
   reveal,
-  startStudySession,
+  newSessionState,
 } from "@/domain/session";
 import type { StudyCard } from "@/server/service";
 import { recordAnswerAction } from "./actions";
 
 export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCard[] }) {
   // The order is fixed here, once, for the whole session.
-  const [session, setSession] = useState(() => startStudySession(cards));
+  const [session, setSession] = useState(() => newSessionState(cards));
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
 

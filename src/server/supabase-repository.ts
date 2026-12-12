@@ -113,6 +113,7 @@ export function createSupabaseRepository(): DeckRepository {
       return data ? toCard(data) : null;
     },
     async setCardBox(id, box) {
+      if (!isUuid(id)) return;
       const { error } = await supabase.from("cards").update({ box }).eq("id", id);
       if (error) throw new Error(`Could not save card box: ${error.message}`);
     },
