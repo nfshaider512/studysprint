@@ -75,3 +75,16 @@ describe("addCard", () => {
     ]);
   });
 });
+
+describe("addCard: invalid input", () => {
+  it.each([
+    [{ front: "", back: "Energy currency" }, { front: "Front is required" }],
+    [{ front: "What is ATP?", back: "a".repeat(201) }, { back: "Back must be 200 characters or fewer" }],
+    [{ front: "   ", back: "" }, { front: "Front is required", back: "Back is required" }],
+  ])("rejects %j and stores nothing", async (input, errors) => {
+    const { repo, deckId } = await repoWithDeck();
+
+    expect(await addCard(repo, deckId, input)).toEqual({ ok: false, reason: "invalid", errors });
+    expect((await getDeckWithCards(repo, deckId))?.cards).toEqual([]);
+  });
+});
