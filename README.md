@@ -50,3 +50,4 @@ Only skills that have actually been run are listed here.
 | 2026-12-12 | `code-review` | Standards and spec review of ticket 02 (add and view cards) |
 | 2026-12-12 | `tdd` | Ticket 03: ten red-then-green cycles for the Leitner rule (T1–T3), the study-session state, and `startSession`/`recordAnswer` |
 | 2026-12-12 | `code-review` | Standards and spec review of ticket 03 (study sessions) |
+| 2026-12-12 | `frontend-design` | Ticket 04: index-card visual design (paper background, cobalt accent, flipping ruled card) applied to every page |
