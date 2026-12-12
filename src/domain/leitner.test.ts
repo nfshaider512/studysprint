@@ -20,3 +20,13 @@ describe("nextBox: Box 5 is the top", () => {
     expect(nextBox(5, "correct")).toBe(5);
   });
 });
+
+describe("nextBox: Missed it (incorrect)", () => {
+  it("T3: resets a Box 4 card to Box 1", () => {
+    expect(nextBox(4, "incorrect")).toBe(1);
+  });
+
+  it.each([1, 2, 3, 4, 5])("resets a Box %i card to Box 1", (box) => {
+    expect(nextBox(box, "incorrect")).toBe(1);
+  });
+});
