@@ -188,3 +188,16 @@ describe("recordAnswer", () => {
     expect(session?.cards.map((card) => card.front)).toEqual(["B", "D", "C", "A"]);
   });
 });
+
+describe("recordAnswer: unknown card", () => {
+  it("rejects a card id that doesn't exist and changes nothing", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    const cardId = await addTestCard(repo, deckId, "Q");
+
+    expect(await recordAnswer(repo, "no-such-card", "correct")).toEqual({
+      ok: false,
+      reason: "card-not-found",
+    });
+    expect(await boxOf(repo, deckId, cardId)).toBe(1);
+  });
+});
