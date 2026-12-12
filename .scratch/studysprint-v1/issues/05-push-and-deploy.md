@@ -147,3 +147,8 @@ Checked in Chrome on https://studysprint-bice.vercel.app/, Science deck, sample 
 **Outside this ticket, still open:**
 - **AC23 (ticket 04):** needs the publishable key.
 - **Failed save (ticket 03):** fails when the connection itself drops; see ticket 03's Comments.
+
+### 2026-12-13: follow-ups after Stage 4
+
+- **Ticket 03, failed save:** fixed on `fix-3-failed-save` and merged as `8a27aae`. Vercel deployed it, and the live check passed: with the save request blocked in the browser, the study page showed the retry message with the same card.
+- **Ticket 04, AC23:** passed. Both reads and both inserts with the publishable key were refused with HTTP 401 `42501`.
