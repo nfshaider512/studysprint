@@ -22,11 +22,11 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 
 ### Stage 1: Initial deployment (after 01)
 
-- [ ] A GitHub remote `origin` is added, and `main` is pushed. No `.env*` file except `.env.example` is in the pushed tree.
-- [ ] The `decks` migration is confirmed applied to the Supabase project, with Row Level Security enabled and no policies.
-- [ ] `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel, not prefixed `NEXT_PUBLIC_`, and not committed.
-- [ ] The Vercel production deployment builds from `main` and succeeds. On the live URL, creating a Deck works and it appears in the list.
-- [ ] The live URL and the GitHub repository URL are recorded in this ticket under `## Comments`.
+- [x] A GitHub remote `origin` is added, and `main` is pushed. No `.env*` file except `.env.example` is in the pushed tree.
+- [x] The `decks` migration is confirmed applied to the Supabase project, with Row Level Security enabled and no policies.
+- [x] `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel, not prefixed `NEXT_PUBLIC_`, and not committed.
+- [x] The Vercel production deployment builds from `main` and succeeds. On the live URL, creating a Deck works and it appears in the list.
+- [x] The live URL and the GitHub repository URL are recorded in this ticket under `## Comments`.
 
 ### Stage 2: After 02 is merged
 
@@ -49,3 +49,20 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 - [ ] AC30: the README's "Claude Code skills used" section lists every skill actually run (expected: `grill-me`, `to-spec`, `to-tickets`, `implement`, `frontend-design`, plus any others actually run), and none that weren't.
 - [ ] `git log` on `main` shows at least 6 meaningful commits.
 - [ ] Each stage's result (date, deployment status, pass or fail) is recorded in this ticket under `## Comments`.
+
+## Comments
+
+### 2026-12-12: Stage 1 (initial deployment after ticket 01): pass
+
+- **GitHub repository:** https://github.com/nfshaider512/studysprint
+- **Live URL:** https://studysprint-bice.vercel.app/
+- **Pushed:** `main` at `4d3a020` (merge of `ticket-1`) and the `ticket-1` branch at `ad41ddb`. The only env file in the tree is `.env.example`.
+- **Supabase `decks`:**
+  - `relrowsecurity` returned `true`, and `pg_policies` returned no rows for `public.decks`.
+  - `anon` and `authenticated` had all privileges revoked, and `service_role` was granted `SELECT` and `INSERT`.
+  - The secret key could read the table afterwards.
+- **Vercel:**
+  - The production deployment from `main` succeeded, and the live site returned HTTP 200 with the create-deck form and the deck list.
+  - Creating a deck on the live URL worked (checked by the user).
+  - The page HTML doesn't contain the secret key value.
+  - `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel without a `NEXT_PUBLIC_` prefix. The app reads only those names, and the live site reads the database.
