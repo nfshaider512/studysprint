@@ -73,7 +73,7 @@ Record the outcome of the security and regression checks in a short checklist ap
 - **Colours:**
   - Background: warm paper `#f4f2ec`; card face `#fffdf7`.
   - Accent: cobalt ink `#2b44c7`, the only accent. Used for Create deck, Add card, Study, Show answer, Got it, the focus rings and the card's top rule. White on cobalt is 7.6:1.
-  - Text: ink `#1d1c1a` (15.9:1 on the paper); muted `#5b574f` (6.4:1); errors `#a12a1f` (7.0:1).
+  - Text: ink `#1d1c1a` (15.2:1 on the paper); muted `#5b574f` (6.4:1); errors `#a12a1f` (6.5:1). Input borders `#8a857a` are 3.3:1, above the 3:1 needed for controls. Error red is a status colour for error text only, not a second accent.
 - **Type:** Atkinson Hyperlegible (400 and 700) through `next/font`, a typeface designed for legibility. No new npm packages.
 - **Structure:**
   - Ruled lines run through the deck list, the card list and the card itself.
@@ -125,3 +125,8 @@ Record the outcome of the security and regression checks in a short checklist ap
 Every Box change was confirmed with a read-only Supabase query.
 
 Test data added and kept, because the app can't delete: the "Regression check" deck with 3 cards. The Science sample cards moved Boxes. No secret values are recorded here.
+
+### 2026-12-12: code-review corrections
+
+- **FR7:** `3c3fdf2` added "You went through all N cards" to Session complete. The spec says "No counts are shown", so it was a behaviour change despite the "unchanged" tick. Removed; Session complete again shows only the heading and the link back.
+- **Contrast figures:** corrected above (ink 15.2:1, error 6.5:1), recomputed with the WCAG formula. Everything still passes AA.

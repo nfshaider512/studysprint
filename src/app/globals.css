@@ -6,12 +6,12 @@
 @theme {
   --color-paper: #f4f2ec; /* page background: warm off-white, never #fff */
   --color-card: #fffdf7; /* index-card face */
-  --color-ink: #1d1c1a; /* body text, 15.9:1 on paper */
+  --color-ink: #1d1c1a; /* body text, 15.2:1 on paper */
   --color-muted: #5b574f; /* secondary text, 6.4:1 on paper */
   --color-line: #8a857a; /* input borders, 3.3:1 on paper */
   --color-accent: #2b44c7; /* the one accent: primary actions, focus, card rule; 7.6:1 with white */
   --color-accent-tint: #dfe4f8; /* ruled lines on cards */
-  --color-error: #a12a1f; /* error text only, 7.0:1 on paper */
+  --color-error: #a12a1f; /* error text only, 6.5:1 on paper */
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
 }
 

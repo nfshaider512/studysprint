@@ -25,9 +25,6 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
     return (
       <section className="flex flex-col items-start gap-4" aria-live="polite">
         <h2 className="text-2xl font-bold">Session complete</h2>
-        <p className={mutedText}>
-          You went through all {cards.length} {cards.length === 1 ? "card" : "cards"}.
-        </p>
         <Link href={`/decks/${deckId}`} className={primaryButton}>
           Back to the deck
         </Link>
