@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { recordAnswer } from "@/server/service";
 import { createSupabaseRepository } from "@/server/supabase-repository";
 
@@ -18,7 +19,12 @@ export async function recordAnswerAction(
   }
   try {
     const outcome = await recordAnswer(createSupabaseRepository(), cardId, result);
-    if (outcome.ok) return { ok: true };
+    if (outcome.ok) {
+      // Drop the pages kept for back/forward navigation, so pressing Back
+      // to the Deck page shows the new Boxes instead of the old ones.
+      refresh();
+      return { ok: true };
+    }
     return {
       ok: false,
       error:
