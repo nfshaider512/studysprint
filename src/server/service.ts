@@ -1,4 +1,4 @@
-import { validateDeckName } from "../domain/deck";
+import { validateDeckName } from "@/domain/deck";
 import type { Deck, DeckRepository } from "./repository";
 
 export type CreateDeckResult =

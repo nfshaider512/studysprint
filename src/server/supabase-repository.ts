@@ -4,6 +4,8 @@ import type { Deck, DeckRepository } from "./repository";
 
 type DeckRow = { id: string; name: string; created_at: string };
 
+const DECK_COLUMNS = "id, name, created_at";
+
 function createServerClient(): SupabaseClient {
   const url = process.env.SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -27,7 +29,7 @@ export function createSupabaseRepository(): DeckRepository {
       const { data, error } = await supabase
         .from("decks")
         .insert({ name })
-        .select("id, name, created_at")
+        .select(DECK_COLUMNS)
         .single<DeckRow>();
       if (error) throw new Error(`Could not create deck: ${error.message}`);
       return toDeck(data);
@@ -35,7 +37,8 @@ export function createSupabaseRepository(): DeckRepository {
     async listDecks() {
       const { data, error } = await supabase
         .from("decks")
-        .select("id, name, created_at")
+        .select(DECK_COLUMNS)
+        .order("created_at", { ascending: false })
         .returns<DeckRow[]>();
       if (error) throw new Error(`Could not list decks: ${error.message}`);
       return data.map(toDeck);
