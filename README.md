@@ -52,3 +52,4 @@ Only skills that have actually been run are listed here.
 | 2026-12-12 | `code-review` | Standards and spec review of ticket 03 (study sessions) |
 | 2026-12-12 | `frontend-design` | Ticket 04: index-card visual design (paper background, cobalt accent, flipping ruled card) applied to every page |
 | 2026-12-12 | `code-review` | Standards and spec review of ticket 04 (design, security and regression) |
+| 2026-12-12 | `claude-in-chrome`, `chrome-browser` | Browser tooling: drove Chrome for the live and local browser checks (tickets 03–05) |
