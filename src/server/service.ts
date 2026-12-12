@@ -71,7 +71,9 @@ export async function startSession(
   };
 }
 
-export type RecordAnswerResult = { ok: true; box: number };
+export type RecordAnswerResult =
+  | { ok: true; box: number }
+  | { ok: false; reason: "card-not-found" };
 
 // Applies the Leitner rule to the card's stored Box and saves the result.
 export async function recordAnswer(
@@ -80,7 +82,7 @@ export async function recordAnswer(
   result: AnswerResult,
 ): Promise<RecordAnswerResult> {
   const card = await repo.getCard(cardId);
-  if (!card) throw new Error("Card not found");
+  if (!card) return { ok: false, reason: "card-not-found" };
   const box = nextBox(card.box, result);
   await repo.setCardBox(cardId, box);
   return { ok: true, box };
