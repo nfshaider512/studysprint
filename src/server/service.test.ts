@@ -201,3 +201,17 @@ describe("recordAnswer: unknown card", () => {
     expect(await boxOf(repo, deckId, cardId)).toBe(1);
   });
 });
+
+describe("recordAnswer: invalid result", () => {
+  it.each(["maybe", "", "CORRECT", 1, null, undefined, { result: "correct" }])(
+    "rejects %j and leaves the Box unchanged",
+    async (result) => {
+      const { repo, deckId } = await repoWithDeck();
+      const cardId = await addTestCard(repo, deckId, "Q");
+      await recordAnswer(repo, cardId, "correct"); // now in Box 2
+
+      expect(await recordAnswer(repo, cardId, result)).toEqual({ ok: false, reason: "invalid-result" });
+      expect(await boxOf(repo, deckId, cardId)).toBe(2);
+    },
+  );
+});
