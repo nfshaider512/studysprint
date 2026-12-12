@@ -25,3 +25,19 @@ describe("validateCard: front is required", () => {
     });
   });
 });
+
+describe("validateCard: back is required", () => {
+  it.each(["", "  \n "])("rejects back %j", (back) => {
+    expect(validateCard({ front: "What is ATP?", back })).toEqual({
+      ok: false,
+      errors: { back: "Back is required" },
+    });
+  });
+
+  it("reports front and back errors together", () => {
+    expect(validateCard({ front: " ", back: "" })).toEqual({
+      ok: false,
+      errors: { front: "Front is required", back: "Back is required" },
+    });
+  });
+});
