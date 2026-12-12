@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createInMemoryRepository } from "./in-memory-repository";
-import { addCard, createDeck, getDeckWithCards, listDecks, startSession } from "./service";
+import {
+  addCard,
+  createDeck,
+  getDeckWithCards,
+  listDecks,
+  recordAnswer,
+  startSession,
+} from "./service";
 
 describe("createDeck", () => {
   it("stores a valid deck with its trimmed name", async () => {
@@ -135,5 +142,49 @@ describe("startSession", () => {
 
   it("returns null for a deck that doesn't exist", async () => {
     expect(await startSession(createInMemoryRepository(), "no-such-deck")).toBeNull();
+  });
+});
+
+async function addTestCard(repo: ReturnType<typeof createInMemoryRepository>, deckId: string, front: string) {
+  const result = await addCard(repo, deckId, { front, back: `${front} answer` });
+  if (!result.ok) throw new Error("setup failed");
+  return result.card.id;
+}
+
+async function boxOf(repo: ReturnType<typeof createInMemoryRepository>, deckId: string, cardId: string) {
+  return (await getDeckWithCards(repo, deckId))?.cards.find((c) => c.id === cardId)?.box;
+}
+
+describe("recordAnswer", () => {
+  it("Got it saves the next Box up", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    const cardId = await addTestCard(repo, deckId, "Q");
+
+    expect(await recordAnswer(repo, cardId, "correct")).toEqual({ ok: true, box: 2 });
+    expect(await boxOf(repo, deckId, cardId)).toBe(2);
+  });
+
+  it("Missed it saves Box 1, from any Box", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    const cardId = await addTestCard(repo, deckId, "Q");
+    for (let i = 0; i < 3; i++) await recordAnswer(repo, cardId, "correct");
+    expect(await boxOf(repo, deckId, cardId)).toBe(4);
+
+    expect(await recordAnswer(repo, cardId, "incorrect")).toEqual({ ok: true, box: 1 });
+    expect(await boxOf(repo, deckId, cardId)).toBe(1);
+  });
+
+  it("AC15: the next session shows Boxes 3, 1, 2, 1 as 1, 1, 2, 3, older Box 1 card first", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    const a = await addTestCard(repo, deckId, "A"); // will be Box 3
+    await addTestCard(repo, deckId, "B"); // stays Box 1 (older)
+    const c = await addTestCard(repo, deckId, "C"); // will be Box 2
+    await addTestCard(repo, deckId, "D"); // stays Box 1 (newer)
+    await recordAnswer(repo, a, "correct");
+    await recordAnswer(repo, a, "correct");
+    await recordAnswer(repo, c, "correct");
+
+    const session = await startSession(repo, deckId);
+    expect(session?.cards.map((card) => card.front)).toEqual(["B", "D", "C", "A"]);
   });
 });
