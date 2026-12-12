@@ -9,19 +9,26 @@ export type CardValidation =
   | { ok: true; value: CardInput }
   | { ok: false; errors: CardFieldErrors };
 
+// Returns the error for one trimmed card field, or undefined if it's valid.
+function fieldError(label: "Front" | "Back", value: string): string | undefined {
+  if (value === "") return `${label} is required`;
+  if (charLength(value) > CARD_TEXT_MAX_LENGTH) {
+    return `${label} must be ${CARD_TEXT_MAX_LENGTH} characters or fewer`;
+  }
+  return undefined;
+}
+
 export function validateCard(input: CardInput): CardValidation {
   const front = input.front.trim();
   const back = input.back.trim();
   const errors: CardFieldErrors = {};
 
-  if (front === "") {
-    errors.front = "Front is required";
-  } else if (charLength(front) > CARD_TEXT_MAX_LENGTH) {
-    errors.front = `Front must be ${CARD_TEXT_MAX_LENGTH} characters or fewer`;
-  }
-  if (back === "") errors.back = "Back is required";
+  const frontError = fieldError("Front", front);
+  const backError = fieldError("Back", back);
+  if (frontError) errors.front = frontError;
+  if (backError) errors.back = backError;
 
-  if (errors.front || errors.back) {
+  if (frontError || backError) {
     return { ok: false, errors };
   }
   return { ok: true, value: { front, back } };
