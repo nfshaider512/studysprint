@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { readTextField } from "@/server/form-data";
 import { addCard } from "@/server/service";
 import { createSupabaseRepository } from "@/server/supabase-repository";
 
@@ -15,8 +16,8 @@ export async function addCardAction(
   _previous: AddCardFormState,
   formData: FormData,
 ): Promise<AddCardFormState> {
-  const front = String(formData.get("front") ?? "");
-  const back = String(formData.get("back") ?? "");
+  const front = readTextField(formData, "front");
+  const back = readTextField(formData, "back");
 
   try {
     const result = await addCard(createSupabaseRepository(), deckId, { front, back });
