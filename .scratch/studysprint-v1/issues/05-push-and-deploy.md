@@ -36,7 +36,7 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 ### Stage 3: After 03 is merged
 
 - [x] `main` and the ticket 03 branch are pushed, and the Vercel deployment succeeds.
-- [ ] On the live URL, a Study Session follows study order, Got it and Missed it update Boxes, and "Session complete" is shown. _(Order and Box updates verified 2026-12-12; the "Session complete" screen still needs a check in a browser, see Comments.)_
+- [x] On the live URL, a Study Session follows study order, Got it and Missed it update Boxes, and "Session complete" is shown.
 
 ### Stage 4: Final production verification (after 04 is merged, all functionality complete)
 
@@ -105,3 +105,19 @@ No feature or code changes, except deployment fixes the spec requires. Each stag
 - **Still open (needs a browser running JavaScript):**
   - Seeing the "Session complete" screen.
   - Whether the browser Back button shows old Boxes on the deck page. If it does, add `refresh()` to the answer action.
+
+### 2026-12-12: Stage 3 browser checks: done
+
+Checked in Chrome on https://studysprint-bice.vercel.app/, Science deck, sample cards.
+
+- **Full session:** started from the deck page's Study button, with Boxes D=1, A=2, C=2, B=4.
+  - The cards came in study order: D, A, C, B.
+  - Show answer revealed each back. Got it and Missed it appeared only after that, and were disabled while saving.
+  - All four answered Got it. "Session complete" was shown with "Back to the deck".
+  - A read-only Supabase query showed D=2, A=3, C=3, B=5.
+- **Browser Back button: old Boxes, now fixed.**
+  - Pressing Back from the study page restored the deck page with the old Boxes (D=1, A=2, C=2, B=4), even after waiting.
+  - The "Back to the deck" link showed the current Boxes.
+  - Fix: `recordAnswerAction` now calls `refresh()` after a saved answer, which clears the pages the browser keeps for Back and Forward. Merged from `fix-3-back-button` as `83f08ed` and deployed.
+  - Live re-check: answered Sample D Got it (2→3), and the study session carried on to card 2 of 4. Pressing Back then showed D in Box 3 in study order, matching Supabase (A=3, B=5, C=3, D=3).
+- **Not automated:** `refresh()` only changes the browser's cache, and server actions have no unit tests in this project, so this check was done in the browser. The ticket 04 regression run repeats it.
