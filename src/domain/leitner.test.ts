@@ -14,3 +14,9 @@ describe("nextBox: Got it (correct)", () => {
     expect(nextBox(box, "correct")).toBe(expected);
   });
 });
+
+describe("nextBox: Box 5 is the top", () => {
+  it("T2: keeps a Box 5 card in Box 5 when answered correct", () => {
+    expect(nextBox(5, "correct")).toBe(5);
+  });
+});
