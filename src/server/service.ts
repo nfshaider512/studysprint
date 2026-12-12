@@ -34,13 +34,17 @@ export async function getDeckWithCards(
 
 export type AddCardResult =
   | { ok: true; card: Card }
-  | { ok: false; reason: "invalid"; errors: CardFieldErrors };
+  | { ok: false; reason: "invalid"; errors: CardFieldErrors }
+  | { ok: false; reason: "deck-not-found" };
 
 export async function addCard(
   repo: DeckRepository,
   deckId: string,
   input: CardInput,
 ): Promise<AddCardResult> {
+  if (!(await repo.getDeck(deckId))) {
+    return { ok: false, reason: "deck-not-found" };
+  }
   const validation = validateCard(input);
   if (!validation.ok) {
     return { ok: false, reason: "invalid", errors: validation.errors };
