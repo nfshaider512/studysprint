@@ -90,5 +90,15 @@ export function createSupabaseRepository(): DeckRepository {
       if (error) throw new Error(`Could not list cards: ${error.message}`);
       return data.map(toCard);
     },
+    async addCard(deckId, front, back) {
+      // box is left to the column default (1).
+      const { data, error } = await supabase
+        .from("cards")
+        .insert({ deck_id: deckId, front, back })
+        .select(CARD_COLUMNS)
+        .single<CardRow>();
+      if (error) throw new Error(`Could not add card: ${error.message}`);
+      return toCard(data);
+    },
   };
 }

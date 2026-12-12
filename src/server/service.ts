@@ -30,3 +30,14 @@ export async function getDeckWithCards(
   if (!deck) return null;
   return { deck, cards: sortForStudy(await repo.listCards(deckId)) };
 }
+
+export type AddCardResult = { ok: true; card: Card };
+
+export async function addCard(
+  repo: DeckRepository,
+  deckId: string,
+  input: { front: string; back: string },
+): Promise<AddCardResult> {
+  const card = await repo.addCard(deckId, input.front.trim(), input.back.trim());
+  return { ok: true, card };
+}

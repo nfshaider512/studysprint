@@ -27,5 +27,17 @@ export function createInMemoryRepository(): DeckRepository {
     async listCards(deckId) {
       return cards.filter((card) => card.deckId === deckId);
     },
+    async addCard(deckId, front, back) {
+      const card: Card = {
+        id: `card-${cards.length + 1}`,
+        deckId,
+        front,
+        back,
+        box: 1,
+        createdAt: nextTimestamp(),
+      };
+      cards.push(card);
+      return card;
+    },
   };
 }
