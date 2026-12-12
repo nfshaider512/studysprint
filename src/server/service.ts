@@ -1,3 +1,4 @@
+import { validateCard, type CardFieldErrors, type CardInput } from "@/domain/card";
 import { validateDeckName } from "@/domain/deck";
 import { sortForStudy } from "@/domain/study";
 import type { Card, Deck, DeckRepository } from "./repository";
@@ -31,13 +32,19 @@ export async function getDeckWithCards(
   return { deck, cards: sortForStudy(await repo.listCards(deckId)) };
 }
 
-export type AddCardResult = { ok: true; card: Card };
+export type AddCardResult =
+  | { ok: true; card: Card }
+  | { ok: false; reason: "invalid"; errors: CardFieldErrors };
 
 export async function addCard(
   repo: DeckRepository,
   deckId: string,
-  input: { front: string; back: string },
+  input: CardInput,
 ): Promise<AddCardResult> {
-  const card = await repo.addCard(deckId, input.front.trim(), input.back.trim());
-  return { ok: true, card };
+  const validation = validateCard(input);
+  if (!validation.ok) {
+    return { ok: false, reason: "invalid", errors: validation.errors };
+  }
+  const { front, back } = validation.value;
+  return { ok: true, card: await repo.addCard(deckId, front, back) };
 }
