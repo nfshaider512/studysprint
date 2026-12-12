@@ -100,3 +100,15 @@ describe("addCard: unknown deck", () => {
     expect((await getDeckWithCards(repo, deckId))?.cards).toEqual([]);
   });
 });
+
+describe("getDeckWithCards: study order", () => {
+  it("lists a deck's cards oldest first when they share a box", async () => {
+    const { repo, deckId } = await repoWithDeck();
+    await addCard(repo, deckId, { front: "first", back: "1" });
+    await addCard(repo, deckId, { front: "second", back: "2" });
+    await addCard(repo, deckId, { front: "third", back: "3" });
+
+    const loaded = await getDeckWithCards(repo, deckId);
+    expect(loaded?.cards.map((c) => c.front)).toEqual(["first", "second", "third"]);
+  });
+});

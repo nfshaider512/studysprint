@@ -25,7 +25,9 @@ export function createInMemoryRepository(): DeckRepository {
       return decks.find((deck) => deck.id === id) ?? null;
     },
     async listCards(deckId) {
-      return cards.filter((card) => card.deckId === deckId);
+      // Newest first on purpose: the repository promises no order, and a
+      // fake that happened to return study order would hide a missing sort.
+      return cards.filter((card) => card.deckId === deckId).reverse();
     },
     async addCard(deckId, front, back) {
       const card: Card = {
