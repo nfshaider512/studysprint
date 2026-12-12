@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advance, currentCard, position, reveal, startStudySession } from "./session";
+import { advance, currentCard, isComplete, position, reveal, startStudySession } from "./session";
 
 const cards = [
   { id: "a", front: "Q1", back: "A1" },
@@ -40,5 +40,40 @@ describe("study session: reveal, then move on", () => {
 
     const afterSecond = advance(reveal(afterFirst));
     expect(currentCard(afterSecond)).toEqual(cards[2]);
+  });
+});
+
+describe("study session: completion and fixed order", () => {
+  const answer = <C>(session: ReturnType<typeof startStudySession<C>>) => advance(reveal(session));
+
+  it("shows each of N cards once, then is complete", () => {
+    let session = startStudySession(cards);
+    const shown: string[] = [];
+    while (!isComplete(session)) {
+      shown.push(currentCard(session)!.id);
+      session = answer(session);
+    }
+
+    expect(shown).toEqual(["a", "b", "c"]);
+    expect(currentCard(session)).toBeNull();
+  });
+
+  it("is not complete before the last card has been answered", () => {
+    expect(isComplete(answer(answer(startStudySession(cards))))).toBe(false);
+  });
+
+  it("stays complete if asked to move on again", () => {
+    const done = answer(answer(answer(startStudySession(cards))));
+
+    expect(isComplete(answer(done))).toBe(true);
+    expect(position(answer(done))).toEqual({ current: 3, total: 3 });
+  });
+
+  it("keeps the order it started with, even if the original list changes", () => {
+    const source = [...cards];
+    const session = startStudySession(source);
+    source.reverse();
+
+    expect(currentCard(session)).toEqual(cards[0]);
   });
 });
