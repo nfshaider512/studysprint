@@ -3,6 +3,7 @@ import { createInMemoryRepository } from "./in-memory-repository";
 import {
   addCard,
   createDeck,
+  deleteDeck,
   getDeckWithCards,
   listDecks,
   recordAnswer,
@@ -240,4 +241,24 @@ describe("recordAnswer: invalid result", () => {
       expect(await boxOf(repo, deckId, cardId)).toBe(2);
     },
   );
+});
+
+describe("deleteDeck", () => {
+  it("T7: removes the deck and all its cards, and leaves other decks and their cards alone", async () => {
+    const repo = createInMemoryRepository();
+    const biology = await createDeck(repo, "Biology");
+    const physics = await createDeck(repo, "Physics");
+    if (!biology.ok || !physics.ok) throw new Error("setup failed");
+    await addCard(repo, biology.deck.id, { front: "What is ATP?", back: "Energy currency" });
+    await addCard(repo, biology.deck.id, { front: "What is DNA?", back: "Genetic material" });
+    const kept = await addCard(repo, physics.deck.id, { front: "What is F?", back: "m × a" });
+    if (!kept.ok) throw new Error("setup failed");
+
+    expect(await deleteDeck(repo, biology.deck.id)).toEqual({ ok: true });
+
+    expect(await getDeckWithCards(repo, biology.deck.id)).toBeNull();
+    expect((await repo.listCardBoxes()).filter((c) => c.deckId === biology.deck.id)).toEqual([]);
+    expect((await listDecks(repo)).map((d) => d.name)).toEqual(["Physics"]);
+    expect(await getDeckWithCards(repo, physics.deck.id)).toEqual({ deck: physics.deck, cards: [kept.card] });
+  });
 });
