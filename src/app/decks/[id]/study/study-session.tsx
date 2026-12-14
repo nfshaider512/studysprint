@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { AnswerResult } from "@/domain/leitner";
 import {
   advance,
@@ -27,6 +27,24 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
   const [session, setSession] = useState(() => newSessionState(cards));
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
+
+  // Next.js keeps a visited page alive but hidden (cacheComponents uses
+  // React's <Activity>), and shows that same instance when it is opened
+  // again. Effects re-run each time the page becomes visible, so this starts
+  // a new session with the cards the server just sent whenever the student
+  // comes back, instead of showing the old, finished one (FR5, L9).
+  // refresh() after an answer re-renders without hiding the page, so it
+  // doesn't restart anything and the order stays fixed (L7).
+  const shownBefore = useRef(false);
+  useEffect(() => {
+    if (shownBefore.current) {
+      setSession(newSessionState(cards));
+      setError(null);
+    }
+    shownBefore.current = true;
+    // Only on becoming visible: a new cards prop mid-session must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (isComplete(session)) {
     return (
