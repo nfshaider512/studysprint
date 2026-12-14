@@ -20,4 +20,18 @@ describe("tour storage", () => {
     expect(storage.data["studysprint.tour"]).toBe("done");
     expect(shouldAutoOpen(storage)).toBe(false);
   });
+
+  it("still shows the tour, and doesn't throw, when storage is unavailable", () => {
+    const broken = {
+      getItem: (): string | null => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => {
+        throw new Error("QuotaExceededError");
+      },
+    };
+    expect(shouldAutoOpen(broken)).toBe(true);
+    expect(() => markTourDone(broken)).not.toThrow();
+    expect(shouldAutoOpen(undefined)).toBe(true);
+  });
 });
