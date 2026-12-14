@@ -23,6 +23,12 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 - A clean, readable, mobile-responsive interface with a flipping flashcard (see Frontend Design Requirements).
 - Deployed to Vercel early (right after the first ticket), and redeployed after every ticket.
 
+### Stretch scope (amended 2026-12-14, ticket 06)
+
+- Delete a deck, and all its cards, after an explicit "Are you sure?" confirmation.
+- Show how many of a deck's cards are in each box (Box 1 to Box 5), on the home page and the deck page.
+- Run `npm ci` and `npm test` in a GitHub Actions workflow on every push and pull request.
+
 ## Glossary
 
 - **Deck**: a named collection of cards.
@@ -48,6 +54,13 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 10. As a student, I want to open a deck from the list, so that I can see and add its cards.
 11. As a student, I want two decks to be allowed the same name, so that I'm not blocked by an unexpected rule.
 12. As a student, I want a "not found" page when I open a deck that doesn't exist, so that a bad link doesn't break the app.
+48. As a student, I want to delete a deck I no longer need, so that my deck list stays short.
+49. As a student, I want to be asked "Are you sure?" before a deck is deleted, so that one stray click can't lose my cards.
+50. As a student, I want to be able to cancel at that question, so that nothing is deleted unless I confirm.
+51. As a student, I want a deck's cards deleted along with it, so that nothing is left behind.
+52. As a student, I want to go back to my deck list after deleting a deck, and not see it there, so that I know it's gone.
+53. As a student, I want to see how many cards are in each box for each deck, so that I can tell how well I know it before studying.
+54. As a student, I want the box counts to change after I study, so that I can see my progress.
 
 ### Cards
 
@@ -92,6 +105,10 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 45. As the app operator, I want secrets kept in `.env.local` locally and in Vercel environment variables in production, so that they're never committed to Git.
 46. As the app operator, I want the server to work out a card's new box from its stored box, so that a browser can't set any box it likes.
 47. As the app operator, I want the app deployed on Vercel from the GitHub repository, so that it's reachable at a public URL.
+55. As the app operator, I want the tests to run on GitHub for every push and pull request, so that a broken change is caught before it's merged.
+56. As the app operator, I want a deck to be deletable only through the server, after confirmation, so that a browser can't delete data any other way.
+
+(Stories 48–56 were added on 2026-12-14 for ticket 06.)
 
 ## Functional Requirements
 
@@ -103,6 +120,8 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 - **FR6 Record answer:** choosing Got it or Missed it sends the card id and the result to the server. The server reads the card's current box, applies the Leitner rule and saves the new box, then the next card is shown. If saving fails, an error is shown and the same card stays on screen so the student can retry.
 - **FR7 Session end:** after the last card, a "Session complete" screen is shown with a link back to the deck. No counts are shown.
 - **FR8 Empty deck study:** studying a deck with no cards shows "No cards yet" and a link back to the deck.
+- **FR9 Delete deck:** the deck page has a **Delete deck** control. Choosing it doesn't delete anything yet. It shows a confirmation step in the page that names the deck, says its cards will be deleted too and that this can't be undone, and offers **Yes, delete deck** and **Cancel**. Cancel closes the step and nothing changes. Confirming sends only the deck id to the server, which deletes the deck and, through the database cascade, all its cards. The student is then taken to the home page, where the deck is no longer listed. If the deck doesn't exist or the delete fails, an error is shown on the deck page and nothing is deleted.
+- **FR10 Box counts:** for each deck, the number of its cards in each box, Box 1 to Box 5, is shown on the home page (in each deck's entry in the list) and on the deck page. Every box is shown, including boxes with 0 cards. Counts are labelled with the box number in text, not shown by colour alone. Counts reflect the stored boxes when the page loads. FR7 still applies: the Session complete screen shows no counts.
 
 ## Five-Box Leitner Rules
 
@@ -177,7 +196,7 @@ PostgreSQL in Supabase. One Supabase project is used for both development and pr
 | Column | Type | Constraints |
 | --- | --- | --- |
 | `id` | uuid | Primary key, default `gen_random_uuid()` |
-| `deck_id` | uuid | Not null, foreign key to `decks.id` |
+| `deck_id` | uuid | Not null, foreign key to `decks.id`, `on delete cascade` (from migration 0004) |
 | `front` | text | Not null; check: `char_length(front)` between 1 and 200 |
 | `back` | text | Not null; check: `char_length(back)` between 1 and 200 |
 | `box` | smallint | Not null, default 1; check: `box` between 1 and 5 |
@@ -185,6 +204,10 @@ PostgreSQL in Supabase. One Supabase project is used for both development and pr
 
 - There's no review history table and there are no due-date or last-reviewed columns.
 - The schema is kept as a SQL migration file in the repository so it can be applied to a fresh Supabase project.
+- **Migration 0004 (ticket 06):**
+  - Re-creates the `cards.deck_id` foreign key with `on delete cascade`.
+  - Grants `delete` on `decks` to `service_role` only. No delete grant on `cards` is needed: the cascade deletes them as part of the deck delete.
+  - Row Level Security stays enabled on both tables, and no policies are created.
 
 ## Security Requirements
 
@@ -199,6 +222,8 @@ PostgreSQL in Supabase. One Supabase project is used for both development and pr
 - **S9** The browser sends only the card id and the result when answering. The server works out the new box from the stored value.
 - **S10** The single Supabase project is created before ticket 01's database testing. Every migration is applied to it, Row Level Security stays enabled on every table, and no public access policies are ever created.
 - **S11** `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in `.env.local` for local development and in Vercel's environment variables for deployment, and nowhere else. Neither is prefixed `NEXT_PUBLIC_` or committed.
+- **S12** Deleting is done only by a Server Action that takes the deck id, checks it is a well-formed id of an existing deck, and deletes through the server-only repository. The anon and authenticated roles get no delete privilege. Cards can't be deleted on their own.
+- **S13** The GitHub Actions workflow needs no secrets. The tests use the in-memory repository, so `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are never added to GitHub.
 
 ## Technical Stack
 
@@ -227,6 +252,8 @@ Any npm package beyond those needed for this stack needs approval before it's in
   - `addCard(deckId, front, back)`
   - `getCard(id)`
   - `setCardBox(id, box)`
+  - `deleteDeck(id)` (ticket 06; the database deletes the deck's cards by cascade)
+  - `listCardBoxes(deckIds)` (ticket 06; returns each card's deck id and box, for counting)
 
   The real implementation uses a Supabase client built from `SUPABASE_URL` and `SUPABASE_SECRET_KEY` and is marked server-only so it can't be bundled for the browser.
 - **StudySprint service (the main test seam):**
@@ -234,11 +261,16 @@ Any npm package beyond those needed for this stack needs approval before it's in
   - `addCard(deckId, front, back)`
   - `recordAnswer(cardId, result)`
   - `startSession(deckId)` (returns ordered cards)
+  - `deleteDeck(deckId)` (ticket 06): rejects a malformed or unknown id, and changes nothing in that case
+  - `listDecks()` and `getDeckWithCards(id)` also return each deck's box counts (ticket 06)
+- **Box counts (ticket 06):** a pure domain function, `countByBox(boxes)`, turns a list of box numbers into counts for Boxes 1–5, with 0 for empty boxes.
 
   These functions take a repository, combine validation, Leitner logic and data access, and return either success data or field errors. Server Actions and Server Components are thin wrappers that call the service with the real repository.
 - **Pages:** `/` (deck list and create form), `/decks/[id]` (deck page), `/decks/[id]/study` (study session).
 - **Study session state:** the ordered card list is loaded on the server when the study page opens. Position and front/back visibility are client-side UI state only. Each answer calls a Server Action.
 - **Errors:** validation errors come back from Server Actions and are shown next to the matching field, with the user's input kept.
+- **Delete confirmation (ticket 06):** the confirmation step is part of the deck page, not a browser `confirm()` dialog. It is keyboard usable, and Cancel returns focus to **Delete deck**.
+- **Continuous integration (ticket 06):** `.github/workflows/test.yml` runs on every `push` and `pull_request`. On `ubuntu-latest` with Node.js 22 (the local version), it checks out the code, installs with `npm ci` and runs `npm test`. It uses only GitHub's own `actions/checkout` and `actions/setup-node` actions, and no npm packages are added.
 
 ## Testing Decisions
 
@@ -260,6 +292,15 @@ Any npm package beyond those needed for this stack needs approval before it's in
   | T4 | Study order with cards in Boxes 1, 2 and 3 | Box 1 card comes before the Box 2 and Box 3 cards | 02 |
   | T5 | Card with an empty front | Rejected | 02 |
   | T6 | Card with a 201-character back | Rejected | 02 |
+
+- **Stretch scenarios (ticket 06):** written before the code they cover, and passing:
+
+  | ID | Scenario | Expected result |
+  | --- | --- | --- |
+  | T7 | Delete a deck that has cards | The deck and all its cards are gone; other decks and their cards are unchanged |
+  | T8 | Delete with an unknown or malformed deck id | Rejected; nothing is deleted |
+  | T9 | Count boxes for cards in Boxes 1, 1, 3, 5 | Box 1: 2, Box 2: 0, Box 3: 1, Box 4: 0, Box 5: 1 |
+  | T10 | Count boxes for a deck with no cards | 0 in every box |
 
   Other tests (deck name validation, service behaviour) are welcome, but they don't replace any of T1–T6.
 
@@ -317,6 +358,19 @@ Any npm package beyond those needed for this stack needs approval before it's in
 - **AC33** UI5: Got it and Missed it are distinct without relying on colour, and at least 44×44px.
 - **AC34** UI6: at 375px, 768px and 1280px widths, no page scrolls sideways and every control is usable.
 
+### Stretch (ticket 06)
+
+- **AC35** Given a deck page, when **Delete deck** is chosen, then a confirmation step appears naming the deck, saying its cards will be deleted and that this can't be undone, and nothing has been deleted yet.
+- **AC36** Given the confirmation step, when **Cancel** is chosen, then the step closes and the deck and its cards are unchanged.
+- **AC37** Given a deck with cards, when the delete is confirmed, then the deck and all its cards are removed from the database, the student is taken to the home page, and the deck is no longer listed. Other decks and their cards are unchanged.
+- **AC38** Given a delete request for an unknown or malformed deck id, then the server rejects it and nothing is deleted.
+- **AC39** Given the publishable (anon) key, a REST `DELETE` on `decks` or `cards` fails and deletes nothing.
+- **AC40** Given a deck with cards in Boxes 1, 1, 3 and 5, when the home page and the deck page load, then both show Box 1: 2, Box 2: 0, Box 3: 1, Box 4: 0, Box 5: 1 for that deck.
+- **AC41** Given a deck with no cards, then its box counts show 0 for every box.
+- **AC42** Given a card is answered in a study session, when the deck page or home page is opened afterwards (including with the Back button), then the counts reflect the new box.
+- **AC43** Box counts are labelled in text, are readable at 375px, 768px and 1280px with no sideways scroll, and the Session complete screen still shows no counts (FR7).
+- **AC44** `.github/workflows/test.yml` exists. On a push to any branch and on a pull request, GitHub Actions runs `npm ci` and `npm test`, and the run passes on `main`. A deliberately failing test makes the run fail; that test is reverted before merging.
+
 ## Testing and Deployment Requirements
 
 - **Tests:** Vitest, written before implementation, with at least 6 passing and meaningful tests, including the mandatory scenarios T1–T6. They run with `npm test` and don't use a live database.
@@ -348,11 +402,13 @@ Any npm package beyond those needed for this stack needs approval before it's in
 ## Out of Scope
 
 - Login, sign-up and user accounts
-- Editing or deleting decks
-- Editing or deleting cards
+- Editing decks (renaming). Deleting decks is in scope (FR9, ticket 06).
+- Editing or deleting individual cards
+- Undo or a "recently deleted" area for deleted decks
 - CSV (or any other) import and export
 - Images, audio, Markdown or rich text on cards
-- Statistics, charts, streaks, per-box counts and session score summaries
+- Statistics, charts, streaks and session score summaries. Per-box counts per deck are in scope (FR10, ticket 06); counts on the Session complete screen are not.
+- Continuous deployment from GitHub Actions, and lint, typecheck or build steps in CI (Vercel already builds every push)
 - Review history and review logs
 - Due dates, review intervals, timers and reminders
 - Re-queuing missed cards within a session
@@ -360,6 +416,8 @@ Any npm package beyond those needed for this stack needs approval before it's in
 - AI features and paid APIs
 
 ## Further Notes
+
+- **Amendment (2026-12-14):** deleting decks (FR9), per-box counts (FR10) and a GitHub Actions test workflow were moved from Out of Scope into scope as ticket 06, at the user's request. They add user stories 48–56, S12–S13, T7–T10 and AC35–AC44. Everything else in this spec is unchanged.
 
 - **AC6 status code (known deviation):** an unknown or malformed deck id shows the not-found page with HTTP status 200 and a `noindex` tag, not 404. With Cache Components the deck is read inside `<Suspense>`, so the page has already started streaming when `notFound()` runs (see Next.js's `notFound` documentation). AC6 requires the not-found page, not a status code, so this meets it.
 
