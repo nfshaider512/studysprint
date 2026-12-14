@@ -36,8 +36,11 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
   // refresh() after an answer re-renders without hiding the page, so it
   // doesn't restart anything and the order stays fixed (L7).
   const shownBefore = useRef(false);
+  // Counts restarts, so a save that finishes after one can't move the new session on.
+  const sessionNumber = useRef(0);
   useEffect(() => {
     if (shownBefore.current) {
+      sessionNumber.current += 1;
       setSession(newSessionState(cards));
       setError(null);
     }
@@ -63,8 +66,10 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: StudyCa
 
   function answer(result: AnswerResult) {
     setError(null);
+    const answeredIn = sessionNumber.current;
     startSaving(async () => {
       const saved = await saveAnswer(() => recordAnswerAction(card.id, result));
+      if (answeredIn !== sessionNumber.current) return; // the session restarted meanwhile (L6)
       if (saved.ok) {
         setSession(advance);
       } else {
