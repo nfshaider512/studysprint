@@ -48,6 +48,30 @@ describe("listDecks", () => {
   });
 });
 
+describe("listDecks: box counts", () => {
+  it("gives each deck the number of its cards in each box, 0 for an empty deck", async () => {
+    const repo = createInMemoryRepository();
+    const biology = await createDeck(repo, "Biology");
+    const physics = await createDeck(repo, "Physics");
+    if (!biology.ok || !physics.ok) throw new Error("setup failed");
+    const added = [];
+    for (const front of ["A", "B", "C"]) {
+      const card = await addCard(repo, biology.deck.id, front, "answer");
+      if (!card.ok) throw new Error("setup failed");
+      added.push(card.card);
+    }
+    await recordAnswer(repo, added[0].id, "correct"); // Box 2
+    await recordAnswer(repo, added[0].id, "correct"); // Box 3
+
+    const counts = Object.fromEntries((await listDecks(repo)).map((d) => [d.name, d.boxCounts]));
+
+    expect(counts).toEqual({
+      Biology: { 1: 2, 2: 0, 3: 1, 4: 0, 5: 0 },
+      Physics: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    });
+  });
+});
+
 describe("getDeckWithCards", () => {
   it("returns a new deck with no cards", async () => {
     const repo = createInMemoryRepository();
