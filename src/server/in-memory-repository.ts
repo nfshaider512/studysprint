@@ -49,5 +49,8 @@ export function createInMemoryRepository(): DeckRepository {
       const card = cards.find((c) => c.id === id);
       if (card) card.box = box;
     },
+    async listCardBoxes() {
+      return cards.map(({ deckId, box }) => ({ deckId, box }));
+    },
   };
 }

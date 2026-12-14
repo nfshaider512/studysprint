@@ -117,5 +117,10 @@ export function createSupabaseRepository(): DeckRepository {
       const { error } = await supabase.from("cards").update({ box }).eq("id", id);
       if (error) throw new Error(`Could not save card box: ${error.message}`);
     },
+    async listCardBoxes() {
+      const { data, error } = await supabase.from("cards").select("deck_id, box");
+      if (error) throw new Error(`Could not load card boxes: ${error.message}`);
+      return data.map((row) => ({ deckId: row.deck_id, box: row.box }));
+    },
   };
 }

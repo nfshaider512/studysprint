@@ -1,3 +1,4 @@
+import { countByBox, type BoxCounts } from "@/domain/box-counts";
 import { validateCard, type CardFieldErrors, type CardInput } from "@/domain/card";
 import { validateDeckName } from "@/domain/deck";
 import { isAnswerResult, nextBox } from "@/domain/leitner";
@@ -16,9 +17,18 @@ export async function createDeck(repo: DeckRepository, name: string): Promise<Cr
   return { ok: true, deck: await repo.createDeck(validation.value) };
 }
 
-export async function listDecks(repo: DeckRepository): Promise<Deck[]> {
-  const decks = await repo.listDecks();
-  return decks.toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+export type DeckSummary = Deck & { boxCounts: BoxCounts };
+
+// Decks newest first, each with how many of its cards are in each box (FR10).
+export async function listDecks(repo: DeckRepository): Promise<DeckSummary[]> {
+  const [decks, cardBoxes] = await Promise.all([repo.listDecks(), repo.listCardBoxes()]);
+  const boxesByDeck = Map.groupBy(cardBoxes, (card) => card.deckId);
+  return decks
+    .toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .map((deck) => ({
+      ...deck,
+      boxCounts: countByBox((boxesByDeck.get(deck.id) ?? []).map((card) => card.box)),
+    }));
 }
 
 export type DeckWithCards = { deck: Deck; cards: Card[] };
