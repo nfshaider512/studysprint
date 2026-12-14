@@ -34,7 +34,7 @@ Human steps (the agent guides and checks, and the user performs them):
 - [ ] **T8:** deleting with an unknown or a malformed deck id is rejected, and nothing is deleted.
 - [ ] **T9:** `countByBox` for Boxes 1, 1, 3, 5 gives Box 1: 2, Box 2: 0, Box 3: 1, Box 4: 0, Box 5: 1.
 - [ ] **T10:** `countByBox` for no cards gives 0 in every box.
-- [ ] `listDecks` and `getDeckWithCards` return each deck's box counts.
+- [ ] `listDecks` returns each deck's box counts. The deck page counts its own cards with `countByBox`, which T9 and T10 cover (spec, Implementation Decisions).
 - [ ] All existing tests still pass, with none deleted or weakened.
 
 ### Delete a deck

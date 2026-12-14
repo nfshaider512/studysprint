@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { dangerButton, errorText, studySecondaryButton } from "@/app/ui/styles";
 import { deleteDeckAction } from "./actions";
-
-const DELETE_FAILED = "Could not delete this deck. Please try again.";
+import { DELETE_FAILED_MESSAGE } from "./delete-messages";
 
 // Delete deck, with an in-page "Are you sure?" step first (FR9).
 export function DeleteDeck({ deckId, deckName, cardCount }: { deckId: string; deckName: string; cardCount: number }) {
@@ -41,7 +40,7 @@ export function DeleteDeck({ deckId, deckName, cardCount }: { deckId: string; de
         result = await deleteDeckAction(deckId);
       } catch (cause) {
         console.error(cause); // e.g. a dropped connection
-        result = { ok: false as const, error: DELETE_FAILED };
+        result = { ok: false as const, error: DELETE_FAILED_MESSAGE };
       }
       if (result.ok) router.replace("/");
       else setError(result.error);
@@ -56,14 +55,14 @@ export function DeleteDeck({ deckId, deckName, cardCount }: { deckId: string; de
     );
   }
 
-  const cards = cardCount === 1 ? "Its 1 card" : `Its ${cardCount} cards`;
+  const cardsSentence = cardCount === 1 ? "Its 1 card" : `Its ${cardCount} cards`;
   return (
     <div ref={step} role="group" aria-labelledby="delete-question" className="flex flex-col gap-4 rounded-lg border-2 border-error bg-card p-5">
       <h2 id="delete-question" ref={question} tabIndex={-1} className="text-xl font-bold wrap-anywhere focus:outline-none">
         Delete “{deckName}”?
       </h2>
       <p>
-        {cardCount === 0 ? "This deck has no cards." : `${cards} will be deleted too.`} This can’t be undone.
+        {cardCount === 0 ? "This deck has no cards." : `${cardsSentence} will be deleted too.`} This can’t be undone.
       </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <button type="button" onClick={confirmDelete} disabled={deleting} className={dangerButton}>

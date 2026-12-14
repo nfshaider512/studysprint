@@ -58,8 +58,10 @@ export function createInMemoryRepository(): DeckRepository {
     },
     async deleteDeck(id) {
       // Mirrors the database's "on delete cascade": the deck's cards go too.
+      const found = decks.some((deck) => deck.id === id);
       removeWhere(decks, (deck) => deck.id === id);
       removeWhere(cards, (card) => card.deckId === id);
+      return found;
     },
   };
 }

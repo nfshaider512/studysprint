@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { readTextField } from "@/server/form-data";
 import { addCard, deleteDeck } from "@/server/service";
 import { createSupabaseRepository } from "@/server/supabase-repository";
+import { DECK_GONE_MESSAGE, DELETE_FAILED_MESSAGE } from "./delete-messages";
 
 export type AddCardFormState = {
   errors: { front?: string; back?: string; form?: string };
@@ -41,15 +42,15 @@ export type DeleteDeckActionResult = { ok: true } | { ok: false; error: string }
 // checks it and deletes the deck, and the database deletes its cards.
 export async function deleteDeckAction(deckId: unknown): Promise<DeleteDeckActionResult> {
   if (typeof deckId !== "string") {
-    return { ok: false, error: "This deck no longer exists." };
+    return { ok: false, error: DECK_GONE_MESSAGE };
   }
   try {
     const outcome = await deleteDeck(createSupabaseRepository(), deckId);
-    if (!outcome.ok) return { ok: false, error: "This deck no longer exists." };
+    if (!outcome.ok) return { ok: false, error: DECK_GONE_MESSAGE };
     refresh(); // drop pages kept for Back, so the deck list is current
     return { ok: true };
   } catch (error) {
     console.error(error);
-    return { ok: false, error: "Could not delete this deck. Please try again." };
+    return { ok: false, error: DELETE_FAILED_MESSAGE };
   }
 }

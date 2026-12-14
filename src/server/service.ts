@@ -106,9 +106,7 @@ export type DeleteDeckResult = { ok: true } | { ok: false; reason: "deck-not-fou
 
 // Deletes a deck and, through the database cascade, all its cards (FR9).
 export async function deleteDeck(repo: DeckRepository, deckId: string): Promise<DeleteDeckResult> {
-  if (!(await repo.getDeck(deckId))) {
-    return { ok: false, reason: "deck-not-found" }; // unknown or malformed id: nothing is deleted
-  }
-  await repo.deleteDeck(deckId);
-  return { ok: true };
+  // An unknown or malformed id deletes nothing, including when another
+  // request deleted the deck first.
+  return (await repo.deleteDeck(deckId)) ? { ok: true } : { ok: false, reason: "deck-not-found" };
 }
