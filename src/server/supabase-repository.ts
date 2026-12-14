@@ -15,6 +15,7 @@ type CardRow = {
 
 const DECK_COLUMNS = "id, name, created_at";
 const CARD_COLUMNS = "id, deck_id, front, back, box, created_at";
+const PAGE_SIZE = 1000; // Supabase's default maximum rows per request
 
 // Ids come from the URL. Anything that isn't a UUID can't match a row, and
 // passing it to Postgres would raise a type error instead of "not found".
@@ -116,6 +117,27 @@ export function createSupabaseRepository(): DeckRepository {
       if (!isUuid(id)) return;
       const { error } = await supabase.from("cards").update({ box }).eq("id", id);
       if (error) throw new Error(`Could not save card box: ${error.message}`);
+    },
+    async listCardBoxes() {
+      // Supabase returns at most 1000 rows per request, so read in pages.
+      const boxes: { deckId: string; box: number }[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from("cards")
+          .select("deck_id, box")
+          .order("id")
+          .range(from, from + PAGE_SIZE - 1);
+        if (error) throw new Error(`Could not load card boxes: ${error.message}`);
+        boxes.push(...data.map((row) => ({ deckId: row.deck_id, box: row.box })));
+        if (data.length < PAGE_SIZE) return boxes;
+      }
+    },
+    async deleteDeck(id) {
+      if (!isUuid(id)) return false;
+      // The cards.deck_id foreign key cascades (migration 0004).
+      const { data, error } = await supabase.from("decks").delete().eq("id", id).select("id");
+      if (error) throw new Error(`Could not delete deck: ${error.message}`);
+      return data.length > 0;
     },
   };
 }

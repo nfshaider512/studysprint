@@ -12,6 +12,10 @@ export function createInMemoryRepository(): DeckRepository {
     return timestamp;
   };
 
+  const removeWhere = <T,>(rows: T[], matches: (row: T) => boolean) => {
+    for (let i = rows.length - 1; i >= 0; i--) if (matches(rows[i])) rows.splice(i, 1);
+  };
+
   return {
     async createDeck(name) {
       const deck: Deck = { id: `deck-${decks.length + 1}`, name, createdAt: nextTimestamp() };
@@ -48,6 +52,16 @@ export function createInMemoryRepository(): DeckRepository {
     async setCardBox(id, box) {
       const card = cards.find((c) => c.id === id);
       if (card) card.box = box;
+    },
+    async listCardBoxes() {
+      return cards.map(({ deckId, box }) => ({ deckId, box }));
+    },
+    async deleteDeck(id) {
+      // Mirrors the database's "on delete cascade": the deck's cards go too.
+      const found = decks.some((deck) => deck.id === id);
+      removeWhere(decks, (deck) => deck.id === id);
+      removeWhere(cards, (card) => card.deckId === id);
+      return found;
     },
   };
 }

@@ -3,6 +3,7 @@ import { createInMemoryRepository } from "./in-memory-repository";
 import {
   addCard,
   createDeck,
+  deleteDeck,
   getDeckWithCards,
   listDecks,
   recordAnswer,
@@ -45,6 +46,30 @@ describe("listDecks", () => {
 
   it("returns an empty list when there are no decks", async () => {
     expect(await listDecks(createInMemoryRepository())).toEqual([]);
+  });
+});
+
+describe("listDecks: box counts", () => {
+  it("gives each deck the number of its cards in each box, 0 for an empty deck", async () => {
+    const repo = createInMemoryRepository();
+    const biology = await createDeck(repo, "Biology");
+    const physics = await createDeck(repo, "Physics");
+    if (!biology.ok || !physics.ok) throw new Error("setup failed");
+    const added = [];
+    for (const front of ["A", "B", "C"]) {
+      const card = await addCard(repo, biology.deck.id, { front, back: "answer" });
+      if (!card.ok) throw new Error("setup failed");
+      added.push(card.card);
+    }
+    await recordAnswer(repo, added[0].id, "correct"); // Box 2
+    await recordAnswer(repo, added[0].id, "correct"); // Box 3
+
+    const counts = Object.fromEntries((await listDecks(repo)).map((d) => [d.name, d.boxCounts]));
+
+    expect(counts).toEqual({
+      Biology: { 1: 2, 2: 0, 3: 1, 4: 0, 5: 0 },
+      Physics: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    });
   });
 });
 
@@ -216,4 +241,38 @@ describe("recordAnswer: invalid result", () => {
       expect(await boxOf(repo, deckId, cardId)).toBe(2);
     },
   );
+});
+
+describe("deleteDeck", () => {
+  it("T7: removes the deck and all its cards, and leaves other decks and their cards alone", async () => {
+    const repo = createInMemoryRepository();
+    const biology = await createDeck(repo, "Biology");
+    const physics = await createDeck(repo, "Physics");
+    if (!biology.ok || !physics.ok) throw new Error("setup failed");
+    await addCard(repo, biology.deck.id, { front: "What is ATP?", back: "Energy currency" });
+    await addCard(repo, biology.deck.id, { front: "What is DNA?", back: "Genetic material" });
+    const kept = await addCard(repo, physics.deck.id, { front: "What is F?", back: "m × a" });
+    if (!kept.ok) throw new Error("setup failed");
+
+    expect(await deleteDeck(repo, biology.deck.id)).toEqual({ ok: true });
+
+    expect(await getDeckWithCards(repo, biology.deck.id)).toBeNull();
+    expect((await repo.listCardBoxes()).filter((c) => c.deckId === biology.deck.id)).toEqual([]);
+    expect((await listDecks(repo)).map((d) => d.name)).toEqual(["Physics"]);
+    expect(await getDeckWithCards(repo, physics.deck.id)).toEqual({ deck: physics.deck, cards: [kept.card] });
+  });
+});
+
+describe("deleteDeck: unknown deck", () => {
+  it.each(["deck-999", "not-a-uuid", ""])("T8: rejects %j and deletes nothing", async (badId) => {
+    const repo = createInMemoryRepository();
+    const biology = await createDeck(repo, "Biology");
+    if (!biology.ok) throw new Error("setup failed");
+    await addCard(repo, biology.deck.id, { front: "What is ATP?", back: "Energy currency" });
+
+    expect(await deleteDeck(repo, badId)).toEqual({ ok: false, reason: "deck-not-found" });
+
+    expect((await listDecks(repo)).map((d) => d.name)).toEqual(["Biology"]);
+    expect(await repo.listCardBoxes()).toHaveLength(1);
+  });
 });
