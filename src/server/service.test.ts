@@ -56,7 +56,7 @@ describe("listDecks: box counts", () => {
     if (!biology.ok || !physics.ok) throw new Error("setup failed");
     const added = [];
     for (const front of ["A", "B", "C"]) {
-      const card = await addCard(repo, biology.deck.id, front, "answer");
+      const card = await addCard(repo, biology.deck.id, { front, back: "answer" });
       if (!card.ok) throw new Error("setup failed");
       added.push(card.card);
     }
