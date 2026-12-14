@@ -6,6 +6,7 @@ const accentFill = "bg-accent text-white";
 const inkOutline = "border-2 border-ink bg-card text-ink";
 
 export const primaryButton = `${buttonShape} min-h-11 ${accentFill}`;
+export const secondaryButton = `${buttonShape} min-h-11 ${inkOutline}`;
 
 // Larger buttons for the study session (Show answer, Got it, Missed it).
 export const studyPrimaryButton = `${buttonShape} min-h-12 text-lg ${accentFill}`;

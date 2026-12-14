@@ -29,6 +29,10 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 - Show how many of a deck's cards are in each box (Box 1 to Box 5), on the home page and the deck page.
 - Run `npm ci` and `npm test` in a GitHub Actions workflow on every push and pull request.
 
+### Guided tour (amended 2026-12-14, ticket 07)
+
+- A short 4-step guided tour for new students: creating a deck, adding cards, how the five boxes work, and studying. It opens on a first visit, is remembered in the browser once finished or skipped, and can be replayed at any time.
+
 ## Glossary
 
 - **Deck**: a named collection of cards.
@@ -108,6 +112,15 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 55. As the app operator, I want the tests to run on GitHub for every push and pull request, so that a broken change is caught before it's merged.
 56. As the app operator, I want a deck to be deletable only through the server, after confirmation, so that a browser can't delete data any other way.
 
+### Guided tour
+
+57. As a new student, I want a short tour on my first visit, so that I know how to start without reading instructions.
+58. As a student, I want the tour to explain creating a deck, adding cards, the five boxes and studying, in that order, so that I learn the app in the order I'll use it.
+59. As a student, I want to move forward and back through the tour, so that I can reread a step.
+60. As a student, I want to skip or close the tour at any time, including with Escape, so that it never gets in my way.
+61. As a student, I want the tour not to open again once I've finished or skipped it, so that it doesn't nag me on every visit.
+62. As a student, I want a Tour button to replay it, so that I can see it again whenever I like.
+
 (Stories 48–56 were added on 2026-12-14 for ticket 06.)
 
 ## Functional Requirements
@@ -122,6 +135,7 @@ There are no accounts: one deployment holds one shared set of decks. All databas
 - **FR8 Empty deck study:** studying a deck with no cards shows "No cards yet" and a link back to the deck.
 - **FR9 Delete deck:** the deck page has a **Delete deck** control. Choosing it doesn't delete anything yet. It shows a confirmation step in the page that names the deck, says its cards will be deleted too and that this can't be undone, and offers **Yes, delete deck** and **Cancel**. Cancel closes the step and nothing changes. Confirming sends only the deck id to the server, which deletes the deck and, through the database cascade, all its cards. The student is then taken to the home page, where the deck is no longer listed. If the deck doesn't exist or the delete fails, an error is shown on the deck page and nothing is deleted.
 - **FR10 Box counts:** for each deck, the number of its cards in each box, Box 1 to Box 5, is shown on the home page (in each deck's entry in the list) and on the deck page. Every box is shown, including boxes with 0 cards. Counts are labelled with the box number in text, not shown by colour alone. Counts reflect the stored boxes when the page loads. FR7 still applies: the Session complete screen shows no counts.
+- **FR11 Guided tour:** a 4-step tour in a modal dialog: (1) creating a deck, (2) adding cards, front question and back answer, (3) the boxes: Got it moves a card up one box, stopping at Box 5, Missed it sends it to Box 1, and lower boxes come first (L3–L5), (4) starting a study session. Each step shows "Step n of 4", with **Back** (not on step 1), **Next** (**Done** on step 4) and **Skip tour**. Escape closes it. It opens automatically on a first visit to any page. Done, Skip and Escape store a flag in the browser's localStorage, after which it doesn't open automatically. A **Tour** button on every page replays it from step 1. If localStorage is unavailable the tour still works but isn't remembered. It uses no server code, database or new npm packages.
 
 ## Five-Box Leitner Rules
 
@@ -371,6 +385,15 @@ Any npm package beyond those needed for this stack needs approval before it's in
 - **AC43** Box counts are labelled in text, are readable at 375px, 768px and 1280px with no sideways scroll, and the Session complete screen still shows no counts (FR7).
 - **AC44** `.github/workflows/test.yml` exists. On a push to any branch and on a pull request, GitHub Actions runs `npm ci` and `npm test`, and the run passes on `main`. A deliberately failing test makes the run fail; that test is reverted before merging.
 
+### Guided tour (ticket 07)
+
+- **AC45** Given a browser with no stored tour flag, when any page loads, then the tour opens at "Step 1 of 4" with focus inside it.
+- **AC46** Next and Back move one step at a time; Back is not shown on step 1; step 4 shows **Done** instead of Next. The four steps are, in order, creating a deck, adding cards, the boxes, and studying, and the boxes step states L3, L4 and L5.
+- **AC47** Given the tour is open, when **Done**, **Skip tour** or Escape is used, then it closes, and after a reload it does not open automatically.
+- **AC48** Given the tour was finished or skipped, when the **Tour** button is pressed, then it opens at step 1.
+- **AC49** The tour can be used with the keyboard only, has visible focus, respects reduced motion, and fits at 375px, 768px and 1280px with no sideways scroll.
+- **AC50** If localStorage throws, the pages still load and the tour still opens and closes.
+
 ## Testing and Deployment Requirements
 
 - **Tests:** Vitest, written before implementation, with at least 6 passing and meaningful tests, including the mandatory scenarios T1–T6. They run with `npm test` and don't use a live database.
@@ -418,6 +441,7 @@ Any npm package beyond those needed for this stack needs approval before it's in
 ## Further Notes
 
 - **Amendment (2026-12-14):** deleting decks (FR9), per-box counts (FR10) and a GitHub Actions test workflow were moved from Out of Scope into scope as ticket 06, at the user's request. They add user stories 48–56, S12–S13, T7–T10 and AC35–AC44. Everything else in this spec is unchanged.
+- **Amendment (2026-12-14):** a guided tour (FR11) was added as ticket 07, at the user's request. It adds user stories 57–62 and AC45–AC50. It changes no existing behaviour, data or security rule.
 
 - **AC6 status code (known deviation):** an unknown or malformed deck id shows the not-found page with HTTP status 200 and a `noindex` tag, not 404. With Cache Components the deck is read inside `<Suspense>`, so the page has already started streaming when `notFound()` runs (see Next.js's `notFound` documentation). AC6 requires the not-found page, not a status code, so this meets it.
 
