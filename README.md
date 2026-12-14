@@ -56,3 +56,4 @@ Only skills that have actually been run are listed here.
 | 2026-12-13 | `code-review` | Standards and spec review of the FR6 failed-save fix (`fix-3-failed-save`). Applied: log the caught error, rename the message constant |
 | 2026-12-13 | `frontend-design` | UI polish (`ui-polish`): smoother card flip with a lift, stacked index-card deck list, study progress bar, button press states, a self-drawing tick on Session complete |
 | 2026-12-13 | `code-review` | Standards and spec review of `ui-polish`. Applied: a shared easing token, deck shadows as theme tokens, no press shrink with reduced motion |
+| 2026-12-14 | `code-review` | Standards and spec review of ticket 06 (delete decks, box counts, GitHub Actions). Applied: paged card-box reads past Supabase's 1000-row limit, a delete that removes nothing reports not found, shared messages |
