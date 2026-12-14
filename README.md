@@ -58,3 +58,5 @@ Only skills that have actually been run are listed here.
 | 2026-12-13 | `code-review` | Standards and spec review of `ui-polish`. Applied: a shared easing token, deck shadows as theme tokens, no press shrink with reduced motion |
 | 2026-12-14 | `code-review` | Standards and spec review of ticket 06 (delete decks, box counts, GitHub Actions). Applied: paged card-box reads past Supabase's 1000-row limit, a delete that removes nothing reports not found, shared messages |
 | 2026-12-14 | `code-review` | Standards and spec review of the study-restart fix (`fix-3-study-restart`). Applied: ignore an answer that finishes after the session restarted |
+| 2026-12-14 | `tdd` | Ticket 07 (guided tour): tour state, steps and storage, failing test committed before each implementation |
+| 2026-12-14 | `code-review` | Standards and spec review of ticket 07 (guided tour). Applied: Escape handled through the dialog's close event, focus back to the Tour button, shared secondary button style, no duplicate live region |
