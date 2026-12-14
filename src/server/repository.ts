@@ -26,4 +26,5 @@ export interface DeckRepository {
   getCard(id: string): Promise<Card | null>; // null when no such card
   setCardBox(id: string, box: number): Promise<void>;
   listCardBoxes(): Promise<CardBox[]>; // every card's deck and box, for box counts
+  deleteDeck(id: string): Promise<void>; // the deck's cards go with it (database cascade)
 }

@@ -122,5 +122,11 @@ export function createSupabaseRepository(): DeckRepository {
       if (error) throw new Error(`Could not load card boxes: ${error.message}`);
       return data.map((row) => ({ deckId: row.deck_id, box: row.box }));
     },
+    async deleteDeck(id) {
+      if (!isUuid(id)) return;
+      // The cards.deck_id foreign key cascades (migration 0004).
+      const { error } = await supabase.from("decks").delete().eq("id", id);
+      if (error) throw new Error(`Could not delete deck: ${error.message}`);
+    },
   };
 }

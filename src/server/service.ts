@@ -101,3 +101,11 @@ export async function recordAnswer(
   await repo.setCardBox(cardId, box);
   return { ok: true, box };
 }
+
+export type DeleteDeckResult = { ok: true } | { ok: false; reason: "deck-not-found" };
+
+// Deletes a deck and, through the database cascade, all its cards (FR9).
+export async function deleteDeck(repo: DeckRepository, deckId: string): Promise<DeleteDeckResult> {
+  await repo.deleteDeck(deckId);
+  return { ok: true };
+}
