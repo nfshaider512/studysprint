@@ -253,7 +253,7 @@ Any npm package beyond those needed for this stack needs approval before it's in
   - `getCard(id)`
   - `setCardBox(id, box)`
   - `deleteDeck(id)` (ticket 06; the database deletes the deck's cards by cascade)
-  - `listCardBoxes(deckIds)` (ticket 06; returns each card's deck id and box, for counting)
+  - `listCardBoxes()` (ticket 06; returns every card's deck id and box in one query, for counting)
 
   The real implementation uses a Supabase client built from `SUPABASE_URL` and `SUPABASE_SECRET_KEY` and is marked server-only so it can't be bundled for the browser.
 - **StudySprint service (the main test seam):**
@@ -262,7 +262,7 @@ Any npm package beyond those needed for this stack needs approval before it's in
   - `recordAnswer(cardId, result)`
   - `startSession(deckId)` (returns ordered cards)
   - `deleteDeck(deckId)` (ticket 06): rejects a malformed or unknown id, and changes nothing in that case
-  - `listDecks()` and `getDeckWithCards(id)` also return each deck's box counts (ticket 06)
+  - `listDecks()` also returns each deck's box counts (ticket 06). The deck page counts its own cards from `getDeckWithCards` with `countByBox`.
 - **Box counts (ticket 06):** a pure domain function, `countByBox(boxes)`, turns a list of box numbers into counts for Boxes 1–5, with 0 for empty boxes.
 
   These functions take a repository, combine validation, Leitner logic and data access, and return either success data or field errors. Server Actions and Server Components are thin wrappers that call the service with the real repository.

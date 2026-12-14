@@ -11,6 +11,10 @@ export const primaryButton = `${buttonShape} min-h-11 ${accentFill}`;
 export const studyPrimaryButton = `${buttonShape} min-h-12 text-lg ${accentFill}`;
 export const studySecondaryButton = `${buttonShape} min-h-12 text-lg ${inkOutline}`;
 
+// Only for the final "Yes, delete deck": the error colour, so the one accent
+// stays for primary actions. White on #a12a1f is 6.5:1.
+export const dangerButton = `${buttonShape} min-h-12 text-lg bg-error text-white`;
+
 export const textLink = "font-bold text-accent underline underline-offset-4";
 
 export const field =

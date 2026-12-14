@@ -3,9 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDeckWithCards } from "@/server/service";
 import { createSupabaseRepository } from "@/server/supabase-repository";
+import { countByBox } from "@/domain/box-counts";
+import { BoxCountsRow } from "@/app/ui/box-counts";
 import { BoxPips } from "@/app/ui/box-pips";
 import { mutedText, pageShell, primaryButton, textLink } from "@/app/ui/styles";
 import { AddCardForm } from "./add-card-form";
+import { DeleteDeck } from "./delete-deck";
 
 export default function DeckPage({ params }: PageProps<"/decks/[id]">) {
   return (
@@ -35,6 +38,7 @@ async function DeckView({ deckId }: { deckId: string }) {
           Study
         </Link>
       </div>
+      <BoxCountsRow counts={countByBox(cards.map((card) => card.box))} size="large" />
       <section aria-labelledby="add-card-heading" className="flex flex-col gap-3">
         <h2 id="add-card-heading" className="text-xl font-bold">
           Add a card
@@ -65,6 +69,9 @@ async function DeckView({ deckId }: { deckId: string }) {
             ))}
           </ol>
         )}
+      </section>
+      <section className="border-t border-accent-tint pt-6">
+        <DeleteDeck deckId={deck.id} deckName={deck.name} cardCount={cards.length} />
       </section>
     </>
   );
