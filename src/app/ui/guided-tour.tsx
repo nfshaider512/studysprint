@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TOUR_STEPS, TOUR_STEP_COUNT, back, next, skip, startTour, type TourState } from "@/domain/tour";
 import { markTourDone, shouldAutoOpen } from "./tour-storage";
-import { mutedText, primaryButton } from "./styles";
+import { mutedText, primaryButton, secondaryButton } from "./styles";
 
 // Reading window.localStorage can itself throw (some private modes).
 function browserStorage() {
@@ -16,21 +16,19 @@ function browserStorage() {
 
 const closed: TourState = { step: 1, open: false };
 
-const secondaryButton =
-  "inline-flex min-h-11 items-center justify-center rounded-md border-2 border-ink bg-card px-5 py-2 font-bold text-ink " +
-  "transition-transform duration-100 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
-
 // The guided tour (FR11): a Tour button for every page, and the dialog it opens.
 // The native <dialog> gives Escape, an inert page behind it and focus kept inside.
 export function GuidedTour() {
   // First visit: open at step 1. The server has no storage and renders it
-  // closed; the markup is the same either way (step 1), because the dialog is
-  // only opened by the effect below, so hydration still matches.
+  // closed. The markup is the same either way (step 1) and only the effect
+  // below opens the dialog, so hydration still matches. Nothing may render
+  // from tour.open, because it can differ between server and browser.
   const [tour, setTour] = useState<TourState>(() =>
     typeof window !== "undefined" && shouldAutoOpen(browserStorage()) ? startTour() : closed,
   );
   const dialog = useRef<HTMLDialogElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
+  const tourButton = useRef<HTMLButtonElement>(null);
 
   // Keep the dialog in step with the state, and keep focus on the main button.
   useEffect(() => {
@@ -53,6 +51,7 @@ export function GuidedTour() {
   return (
     <>
       <button
+        ref={tourButton}
         type="button"
         aria-haspopup="dialog"
         onClick={() => setTour(startTour())}
@@ -71,13 +70,16 @@ export function GuidedTour() {
         ref={dialog}
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
-        onCancel={(e) => {
-          e.preventDefault(); // close through the state, like Skip tour
-          finish(skip(tour));
+        // Fires however the dialog closed. Escape closes it natively (a
+        // repeated Escape can't be cancelled), so the state follows here and
+        // counts it as Skip tour. After Done or Skip the state is already closed.
+        onClose={() => {
+          if (tour.open) finish(skip(tour));
+          tourButton.current?.focus();
         }}
         className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-md border-t-2 border-accent bg-card p-0 text-ink shadow-deck backdrop:bg-ink/40"
       >
-        <div className="flex flex-col gap-5 px-6 pt-5 pb-6" aria-live="polite">
+        <div className="flex flex-col gap-5 px-6 pt-5 pb-6">
           <div className="flex flex-col gap-2">
             <p className={`${mutedText} text-sm font-bold`}>
               Step {tour.step} of {TOUR_STEP_COUNT}
