@@ -15,11 +15,15 @@ export function DeleteDeck({ deckId, deckName, cardCount }: { deckId: string; de
   const [deleting, startDeleting] = useTransition();
   const openButton = useRef<HTMLButtonElement>(null);
   const question = useRef<HTMLHeadingElement>(null);
+  const step = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
 
   // Focus follows the step: into it when it opens, back to Delete deck when it closes.
   useEffect(() => {
-    if (confirming) question.current?.focus();
+    if (confirming) {
+      question.current?.focus({ preventScroll: true });
+      step.current?.scrollIntoView({ block: "nearest" }); // show both buttons, not just the question
+    }
     else if (wasOpen.current) openButton.current?.focus();
     wasOpen.current = confirming;
   }, [confirming]);
@@ -54,14 +58,14 @@ export function DeleteDeck({ deckId, deckName, cardCount }: { deckId: string; de
 
   const cards = cardCount === 1 ? "Its 1 card" : `Its ${cardCount} cards`;
   return (
-    <div role="group" aria-labelledby="delete-question" className="flex flex-col gap-4 rounded-lg border-2 border-error bg-card p-5">
-      <h2 id="delete-question" ref={question} tabIndex={-1} className="text-xl font-bold wrap-anywhere">
+    <div ref={step} role="group" aria-labelledby="delete-question" className="flex flex-col gap-4 rounded-lg border-2 border-error bg-card p-5">
+      <h2 id="delete-question" ref={question} tabIndex={-1} className="text-xl font-bold wrap-anywhere focus:outline-none">
         Delete “{deckName}”?
       </h2>
       <p>
         {cardCount === 0 ? "This deck has no cards." : `${cards} will be deleted too.`} This can’t be undone.
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:flex">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <button type="button" onClick={confirmDelete} disabled={deleting} className={dangerButton}>
           Yes, delete deck
         </button>
