@@ -57,3 +57,4 @@ Only skills that have actually been run are listed here.
 | 2026-12-13 | `frontend-design` | UI polish (`ui-polish`): smoother card flip with a lift, stacked index-card deck list, study progress bar, button press states, a self-drawing tick on Session complete |
 | 2026-12-13 | `code-review` | Standards and spec review of `ui-polish`. Applied: a shared easing token, deck shadows as theme tokens, no press shrink with reduced motion |
 | 2026-12-14 | `code-review` | Standards and spec review of ticket 06 (delete decks, box counts, GitHub Actions). Applied: paged card-box reads past Supabase's 1000-row limit, a delete that removes nothing reports not found, shared messages |
+| 2026-12-14 | `code-review` | Standards and spec review of the study-restart fix (`fix-3-study-restart`). Applied: ignore an answer that finishes after the session restarted |

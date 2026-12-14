@@ -74,3 +74,26 @@ The boxes were ticked after the fact. The work was done on 2026-12-12; the evide
   - The card stayed in Box 1, because Missed it on a Box 1 card saves Box 1 again.
 - **Code review:** no blockers. Applied: the error is now logged, and the constant was renamed to `SAVE_FAILED_MESSAGE`.
 - **Known edge case, not changed:** if a save reaches the server but its response is lost, the student sees the error and may retry. Because the server applies the Leitner rule to the stored Box (S9), a retried Got it would move the card up one more Box. The spec doesn't cover this, and it needs a connection to drop at that exact moment.
+
+### 2026-12-14: Study after a finished session showed "Session complete" again (branch `fix-3-study-restart`)
+
+- **The bug:** after a session reached "Session complete", going back to the deck (with or without adding cards) and pressing Study showed "Session complete" again. A full page reload worked. This broke FR5, L8, L9, AC16 and AC20.
+- **Cause:** with `cacheComponents`, Next.js keeps a visited page alive but hidden (React `<Activity>`) and shows that same instance on return. `StudySession` only reads its `cards` prop once, in `useState`, so the old finished state stayed.
+- **First attempt, abandoned and never pushed:** a per-load `sessionId` used as the component's `key`. Its tests passed, but in the browser every answer restarted the session at card 1, because `refresh()` after an answer re-renders the page with a new id. The local branch and its `sessionId` test were deleted with the user's approval, since the test covered code that no longer exists.
+- **The fix:**
+  - `a6037e8`: effects re-run when a hidden page becomes visible, so `StudySession` now resets to `newSessionState(cards)` then, and not on the first render. `refresh()` doesn't hide the page, so the order stays fixed during a session (L7).
+  - `8e4f565` (from the code review): an answer that finishes after a restart is ignored, so it can't skip a card in the new session (L6).
+- **Testing:** there's no automated test for this lifecycle behaviour. The user chose browser checks over adding React Testing Library and jsdom. The reset reuses `newSessionState`, which is already tested. 81 tests, typecheck, lint and build pass.
+- **Checked in Chrome** (local production build, throwaway 3-card deck, deleted afterwards):
+  - The full session went 1 → 2 → 3, then "Session complete".
+  - Back to the deck, then Study: "Card 1 of 3".
+  - Leaving at card 2 by link, then Study: "Card 1 of 3".
+  - Adding a 4th card, then Study: "Card 1 of 4". Finishing all 4, adding a 5th, then Study: "Card 1 of 5". So the reset used the current cards.
+  - Got it, then the browser's Back button: the deck page showed Box 2 and counts 4, 1, 0, 0, 0.
+  - The browser's Forward button back to the study page started a fresh session in the current study order.
+  - With the server stopped, Got it showed "Could not save your answer. Please try again." with the same card.
+- **Not reproduced:**
+  - Slow save: the save's response was delayed by 5 s and I left and returned straight away. Next.js held the link navigation until the save finished, so the race the guard protects against didn't happen. The new session was not moved on.
+  - Slow page data: the reviewer worried the reset could use old cards if the page reappeared before fresh data arrived. My attempt to delay the page data didn't catch any requests, so this wasn't tested. Every normal check used the current cards.
+- **Code review:** the spec review found no missing requirements and raised the slow-save edge case, now guarded. The standards review found no hard violations. Lint did not flag the effect.
+- **Live check** (after merge `5988b79`; CI and Vercel succeeded): on a throwaway 1-card deck, the session reached "Session complete"; Back to the deck, then Study gave "Card 1 of 1". The deck was deleted, and a read-only check confirmed 4 decks and 11 cards.
