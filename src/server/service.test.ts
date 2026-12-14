@@ -262,3 +262,17 @@ describe("deleteDeck", () => {
     expect(await getDeckWithCards(repo, physics.deck.id)).toEqual({ deck: physics.deck, cards: [kept.card] });
   });
 });
+
+describe("deleteDeck: unknown deck", () => {
+  it.each(["deck-999", "not-a-uuid", ""])("T8: rejects %j and deletes nothing", async (badId) => {
+    const repo = createInMemoryRepository();
+    const biology = await createDeck(repo, "Biology");
+    if (!biology.ok) throw new Error("setup failed");
+    await addCard(repo, biology.deck.id, { front: "What is ATP?", back: "Energy currency" });
+
+    expect(await deleteDeck(repo, badId)).toEqual({ ok: false, reason: "deck-not-found" });
+
+    expect((await listDecks(repo)).map((d) => d.name)).toEqual(["Biology"]);
+    expect(await repo.listCardBoxes()).toHaveLength(1);
+  });
+});
